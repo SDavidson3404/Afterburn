@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bwrujnxvsre36"]
 
-[ext_resource type="Script" uid="uid://dd8g3jlj8mecp" path="res://Collectibles/crystal.gd" id="1_2kwii"]
+[ext_resource type="Script" uid="uid://dqmeluvwjeite" path="res://Collectibles/crystal.gd" id="1_2kwii"]
 [ext_resource type="PackedScene" uid="uid://s7vdp82ujmq7" path="res://Collectibles/collectible_template.tscn" id="1_lqwqg"]
 [ext_resource type="PackedScene" uid="uid://ljppv7xwdmei" path="res://Collectibles/crystal_model.tscn" id="3_joqe1"]
 

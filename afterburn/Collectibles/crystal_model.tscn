@@ -10,5 +10,5 @@ emission_energy_multiplier = 4.17
 
 [node name="Crystal" unique_id=591534376 instance=ExtResource("1_opbq2")]
 
-[node name="Cylinder" parent="." index="0" unique_id=1834906837]
+[node name="Cylinder" parent="." index="0" unique_id=904277607]
 surface_material_override/0 = SubResource("StandardMaterial3D_hp56r")

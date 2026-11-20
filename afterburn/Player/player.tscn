@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://bohcd45ewcaui"]
 
-[ext_resource type="Script" uid="uid://bpvo8cgevcra4" path="res://Player/player.gd" id="1_l8h54"]
+[ext_resource type="Script" uid="uid://cxquc6viv6dkc" path="res://Player/player.gd" id="1_l8h54"]
 [ext_resource type="PackedScene" uid="uid://cxjb600ea3tbt" path="res://Player/Model + anims.tscn" id="2_4ntmi"]
-[ext_resource type="Script" uid="uid://dixc45l43q38y" path="res://Player/debu_gui.gd" id="3_btcbx"]
+[ext_resource type="Script" uid="uid://cnq836a7ndj7o" path="res://Player/debu_gui.gd" id="3_btcbx"]
 [ext_resource type="PackedScene" uid="uid://dd3d4brupla2b" path="res://Models/Skateboard.blend" id="3_gwnis"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_r8tgl"]
