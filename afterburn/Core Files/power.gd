@@ -32,6 +32,12 @@ signal game_over_triggered
 ## Rate at which forward speed decays per second when power reaches zero.
 @export var coasting_deceleration: float = 5.0
 
+## Percentage of target_speed lost when hitting an obstacle while coasting (0.50 = 50%).
+@export var coasting_crash_speed_percent: float = 0.50
+
+## Minimum flat speed (m/s) lost when hitting an obstacle while coasting.
+@export var coasting_crash_min_speed_loss: float = 20.0
+
 ## Temporary invincibility duration granted when collecting crystals during speed catch-up.
 @export var crystal_invincibility_duration: float = 3.0
 
@@ -339,11 +345,6 @@ func try_use_loadout_gadget() -> void:
 	if not is_gadget_ready:
 		return
 
-	# Prevent activation if Overdriven Rocket stack is full (3)
-	if selected_gadget.gadget_id == "overdriven_rocket" and overdrive_rocket_timers.size() >= 3:
-		print("[GADGET BLOCKED] Cannot activate Overdriven Rocket: Stack is at maximum capacity (3).")
-		return
-
 	var gadget_display_name: String = selected_gadget.gadget_name if "gadget_name" in selected_gadget else "Gadget"
 	print("[GADGET ACTIVATED] Activated selected loadout gadget: ", gadget_display_name)
 
@@ -354,17 +355,12 @@ func try_use_loadout_gadget() -> void:
 	gadget_cooldown_changed.emit(1.0, false)
 
 
-## Engages overcharged rocket suit state and appends a new rocket stack to the queue.
+## Engages overcharged rocket suit state and appends a new rocket stack to the queue (unlimited stacks).
 func activate_overdrive_rocket() -> void:
 	is_overcharged = true
-	if overdrive_rocket_timers.size() >= 3:
-		if not overdrive_rocket_timers.is_empty():
-			overdrive_rocket_timers[0] = overdrive_rocket_max_duration
-			overdrive_rocket_timer = overdrive_rocket_timers[0]
-			print("[OVERDRIVE ROCKET] Stack full (3)! Refilled power of active draining rocket.")
-	else:
-		overdrive_rocket_timers.append(overdrive_rocket_max_duration)
-		overdrive_rocket_timer = overdrive_rocket_timers[0]
+	overdrive_rocket_timers.append(overdrive_rocket_max_duration)
+	overdrive_rocket_timer = overdrive_rocket_timers[0]
+	print("[OVERDRIVE ROCKET] Rocket added! Active stacks: ", overdrive_rocket_timers.size())
 
 	if is_overdrive_surge or is_coasting:
 		is_overdrive_surge = false
@@ -416,10 +412,27 @@ func obstacle_hit(damage: float = 25.0) -> void:
 			print("[OBSTACLE HIT] Power Armor absorbed hit! Hits remaining: ", armor.hits_remaining)
 		return
 		
-	# Zero-power coasting/surge states result in immediate game over on hit
-	if is_coasting or is_overdrive_surge:
-		print("[OBSTACLE HIT] Collided with obstacle while coasting/overdriven! Immediate crash.")
+	# Overdrive Surge still results in immediate game over on hit
+	if is_overdrive_surge:
+		print("[OBSTACLE HIT] Collided with obstacle during Overdrive Surge! Immediate crash.")
 		end_run()
+		return
+
+	# Coasting collision reduces speed by 50% of target_speed (min 20 m/s), ending the run at 0
+	if is_coasting:
+		var speed_loss: float = maxf(target_speed * coasting_crash_speed_percent, coasting_crash_min_speed_loss) * obstacle_damage_multiplier
+		current_speed = maxf(0.0, current_speed - speed_loss)
+
+		# Apply the slowdown immediately to the player body so high-speed impacts don't lag behind
+		if player:
+			player.dash_decel_rate = 0.0
+			player.current_speed = current_speed
+			if player.body:
+				player.body.velocity.z = -current_speed
+
+		print("[OBSTACLE HIT] Coasting collision! Speed lost: ", "%.1f" % speed_loss, " m/s | Remaining Speed: ", "%.1f" % current_speed, " m/s")
+		if current_speed <= 0.0:
+			end_run()
 		return
 	
 	var total_damage: float = damage * obstacle_damage_multiplier

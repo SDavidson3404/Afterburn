@@ -135,7 +135,7 @@ func _update_circle_stack() -> void:
 		active_circles.append(c)
 		right_index += 1
 
-	# 3. Draining & queued Overdriven Rocket circles (Displayed on the left side above the power meter)
+	# 3. Draining & queued Overdriven Rocket circles (Displayed above the power meter, wrapping upward into rows)
 	if is_overcharged_state and "overdrive_rocket_timers" in power_node:
 		var rocket_timers: Array = power_node.overdrive_rocket_timers
 		var count: int = rocket_timers.size()
@@ -151,13 +151,19 @@ func _update_circle_stack() -> void:
 			var slot_spacing: float = 30.0
 			var margin_left: float = 14.0
 			var margin_above: float = 6.0
-			var center_y: float = pm_rect.position.y - circle_rad - margin_above
+			var base_center_y: float = pm_rect.position.y - circle_rad - margin_above
+			var max_per_row: int = maxi(1, int((pm_rect.size.x - (margin_left * 2.0)) / slot_spacing) + 1)
 
 			for i in range(count):
-				# Slot 0 represents the leftmost position aligned with the start of the Power Meter
+				# Slot 0 represents the leftmost position on the bottom row; higher stacks wrap upward
 				var slot_index: int = (count - 1) - i
-				var slot_x: float = pm_rect.position.x + margin_left + (float(slot_index) * slot_spacing)
-				var target_screen_pos := Vector2(slot_x, center_y)
+				@warning_ignore("integer_division")
+				var row_index: int = slot_index / max_per_row
+				var col_index: int = slot_index % max_per_row
+
+				var slot_x: float = pm_rect.position.x + margin_left + (float(col_index) * slot_spacing)
+				var slot_y: float = base_center_y - (float(row_index) * slot_spacing)
+				var target_screen_pos := Vector2(slot_x, slot_y)
 
 				var stack_circle := _create_circle_data("overdriven_rocket")
 				stack_circle.circle_radius = circle_rad
