@@ -147,12 +147,12 @@ func _update_circle_stack() -> void:
 				if pm:
 					pm_rect = pm.get_global_rect()
 
+			var max_per_row: int = 10
 			var circle_rad: float = 12.0
-			var slot_spacing: float = 30.0
-			var margin_left: float = 14.0
 			var margin_above: float = 6.0
 			var base_center_y: float = pm_rect.position.y - circle_rad - margin_above
-			var max_per_row: int = maxi(1, int((pm_rect.size.x - (margin_left * 2.0)) / slot_spacing) + 1)
+			var col_spacing: float = (pm_rect.size.x - (circle_rad * 2.0)) / float(max_per_row - 1)
+			var row_spacing: float = (circle_rad * 2.0) + 6.0
 
 			for i in range(count):
 				# Slot 0 represents the leftmost position on the bottom row; higher stacks wrap upward
@@ -161,8 +161,8 @@ func _update_circle_stack() -> void:
 				var row_index: int = slot_index / max_per_row
 				var col_index: int = slot_index % max_per_row
 
-				var slot_x: float = pm_rect.position.x + margin_left + (float(col_index) * slot_spacing)
-				var slot_y: float = base_center_y - (float(row_index) * slot_spacing)
+				var slot_x: float = pm_rect.position.x + circle_rad + (float(col_index) * col_spacing)
+				var slot_y: float = base_center_y - (float(row_index) * row_spacing)
 				var target_screen_pos := Vector2(slot_x, slot_y)
 
 				var stack_circle := _create_circle_data("overdriven_rocket")
