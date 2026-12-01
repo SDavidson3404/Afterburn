@@ -151,12 +151,12 @@ func _physics_process(delta: float) -> void:
 	
 	if model and model.has_method("play_anim") and not is_sliding:
 		model.play_anim("Idle")
-	# Set the power meter to reflect either Overdrive Surge health or suit power
+	# Set the power meter to reflect either Overdrive Surge damage buildup or suit power
 	if power_meter:
 		if power_node.is_overdrive_surge:
 			power_meter.max_value = power_node.overdrive_surge_max_health
-			power_meter.value = power_node.overdrive_surge_health
-			_update_surge_meter_color(power_node.overdrive_surge_health, power_node.overdrive_surge_max_health)
+			power_meter.value = clampf(power_node.overdrive_surge_max_health - power_node.overdrive_surge_health, 0.0, power_node.overdrive_surge_max_health)
+			power_meter.modulate = POWER_METER_LOW_COLOR
 		else:
 			power_meter.max_value = power_node.max_power
 			power_meter.value = minf(power_node.current_power, power_node.max_power)
@@ -314,15 +314,6 @@ func _update_power_meter_color(current_power: float) -> void:
 	else:
 		power_meter.modulate = POWER_METER_NORMAL_COLOR
 
-## Gradually shifts the single Overdrive Surge bar from neutral (100%) to vivid bright red (<= 10%)
-func _update_surge_meter_color(current_health: float, max_health: float) -> void:
-	if not power_meter:
-		return
-	var health_ratio: float = clampf(current_health / maxf(1.0, max_health), 0.0, 1.0)
-	var damage_ratio: float = clampf((1.0 - health_ratio) / 0.9, 0.0, 1.0)
-	var green_blue: float = lerpf(1.0, 0.0, damage_ratio)
-	power_meter.modulate = Color(1.0, green_blue, green_blue, 1.0)
-
 ## Updates the single Power Meter bar when entering, taking damage in, or exiting Overdrive Surge
 func _on_overdrive_surge_changed(is_active: bool, current_health: float, max_health: float) -> void:
 	if not power_meter:
@@ -336,8 +327,8 @@ func _on_overdrive_surge_changed(is_active: bool, current_health: float, max_hea
 		return
 
 	power_meter.max_value = max_health
-	power_meter.value = current_health
-	_update_surge_meter_color(current_health, max_health)
+	power_meter.value = clampf(max_health - current_health, 0.0, max_health)
+	power_meter.modulate = POWER_METER_LOW_COLOR
 
 ## Changes the color of the Invincibility UI
 func _on_power_invincibility_changed(is_invincible: bool) -> void:
