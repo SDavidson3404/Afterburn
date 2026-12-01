@@ -50,15 +50,12 @@ var gravity_multiplier: float = 1.0
 var dash_decel_multiplier: float = 1.0
 var dash_decel_rate: float = 0.0
 var _hit_blink_tween: Tween = null
-var surge_meter_container: HBoxContainer = null
-var surge_meter_blocks: Array[ColorRect] = []
 
 ## Runs when the scene is instanced or loaded in
 func _ready() -> void:
 	
 	# Apply the power node's signals signals
 	connect_signals()
-	_setup_surge_meter()
 	
 	if power_node:
 		_update_power_meter_color(power_node.current_power)
@@ -154,10 +151,16 @@ func _physics_process(delta: float) -> void:
 	
 	if model and model.has_method("play_anim") and not is_sliding:
 		model.play_anim("Idle")
-	# Set the power meter to reflect the current power
+	# Set the power meter to reflect either Overdrive Surge health or suit power
 	if power_meter:
-		power_meter.value = min(power_node.current_power, 100.0)
-		_update_power_meter_color(power_node.current_power)
+		if power_node.is_overdrive_surge:
+			power_meter.max_value = power_node.overdrive_surge_max_health
+			power_meter.value = power_node.overdrive_surge_health
+			_update_surge_meter_color(power_node.overdrive_surge_health, power_node.overdrive_surge_max_health)
+		else:
+			power_meter.max_value = power_node.max_power
+			power_meter.value = minf(power_node.current_power, power_node.max_power)
+			_update_power_meter_color(power_node.current_power)
 	
 	# Update text to reflect current speed and score
 	speed_label.text = ("SPEED(MPS): " + "%.1f" % current_speed)
@@ -298,6 +301,8 @@ func connect_signals():
 
 ## Updates the power meter color when suit power changes
 func _on_power_changed(current_power: float, _max_power: float) -> void:
+	if power_node and power_node.is_overdrive_surge:
+		return
 	_update_power_meter_color(current_power)
 
 ## Sets the power meter to red below dash_cost (25) and reverts to normal at 25 or above
@@ -309,75 +314,30 @@ func _update_power_meter_color(current_power: float) -> void:
 	else:
 		power_meter.modulate = POWER_METER_NORMAL_COLOR
 
-## Builds the 10-block Overdrive Surge meter directly over the Power Meter's bounds
-func _setup_surge_meter() -> void:
-	if not power_meter or not $Body/UI:
+## Gradually shifts the single Overdrive Surge bar from neutral (100%) to vivid bright red (<= 10%)
+func _update_surge_meter_color(current_health: float, max_health: float) -> void:
+	if not power_meter:
 		return
+	var health_ratio: float = clampf(current_health / maxf(1.0, max_health), 0.0, 1.0)
+	var damage_ratio: float = clampf((1.0 - health_ratio) / 0.9, 0.0, 1.0)
+	var green_blue: float = lerpf(1.0, 0.0, damage_ratio)
+	power_meter.modulate = Color(1.0, green_blue, green_blue, 1.0)
 
-	surge_meter_container = HBoxContainer.new()
-	surge_meter_container.name = "OverdriveSurgeMeter"
-	surge_meter_container.position = power_meter.position
-	surge_meter_container.size = power_meter.size
-	surge_meter_container.add_theme_constant_override("separation", 5)
-	surge_meter_container.visible = false
-	$Body/UI.add_child(surge_meter_container)
-
-	var block_count: int = power_node.overdrive_surge_max_hits if (power_node and "overdrive_surge_max_hits" in power_node) else 10
-	surge_meter_blocks.clear()
-	for i in range(block_count):
-		var block := ColorRect.new()
-		block.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		block.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		block.color = Color(0.75, 0.75, 0.75, 1.0)
-		surge_meter_container.add_child(block)
-		surge_meter_blocks.append(block)
-
-## Switches between the normal Power Meter and the 10-block Overdrive Surge meter
-func _on_overdrive_surge_changed(is_active: bool, hits_remaining: int, max_hits: int) -> void:
-	if not surge_meter_container or not power_meter:
+## Updates the single Power Meter bar when entering, taking damage in, or exiting Overdrive Surge
+func _on_overdrive_surge_changed(is_active: bool, current_health: float, max_health: float) -> void:
+	if not power_meter:
 		return
 
 	if not is_active:
-		surge_meter_container.visible = false
-		power_meter.visible = true
+		power_meter.max_value = power_node.max_power if power_node else 100.0
 		if power_node:
+			power_meter.value = minf(power_node.current_power, power_meter.max_value)
 			_update_power_meter_color(power_node.current_power)
 		return
 
-	power_meter.visible = false
-	surge_meter_container.visible = true
-
-	# Rebuild blocks if overdrive_surge_max_hits was changed in the Inspector
-	if surge_meter_blocks.size() != max_hits:
-		for child in surge_meter_container.get_children():
-			child.queue_free()
-		surge_meter_blocks.clear()
-		for i in range(max_hits):
-			var block := ColorRect.new()
-			block.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			block.size_flags_vertical = Control.SIZE_EXPAND_FILL
-			surge_meter_container.add_child(block)
-			surge_meter_blocks.append(block)
-
-	# Ramp color smoothly from neutral gray-white (10 left) to vivid bright red (1 left)
-	var damage_ratio: float = clampf(float(max_hits - hits_remaining) / float(maxi(1, max_hits - 1)), 0.0, 1.0)
-	var block_color: Color
-	if hits_remaining <= 1:
-		block_color = Color(1.0, 0.0, 0.0, 1.0)
-	else:
-		block_color = Color(
-			lerpf(0.75, 0.96, damage_ratio),
-			lerpf(0.75, 0.14, damage_ratio),
-			lerpf(0.75, 0.14, damage_ratio),
-			1.0
-		)
-
-	for i in range(surge_meter_blocks.size()):
-		if i < hits_remaining:
-			surge_meter_blocks[i].color = block_color
-		else:
-			# Transparent keeps remaining squares locked in place without stretching to fill gaps
-			surge_meter_blocks[i].color = Color(0.0, 0.0, 0.0, 0.0)
+	power_meter.max_value = max_health
+	power_meter.value = current_health
+	_update_surge_meter_color(current_health, max_health)
 
 ## Changes the color of the Invincibility UI
 func _on_power_invincibility_changed(is_invincible: bool) -> void:
