@@ -187,22 +187,38 @@ func _on_h_slider_value_changed(value: float) -> void:
 	get_window().content_scale_factor = value
 
 
-## Adds the Reset Unlocks button under GadgetMenu and builds the "Are you sure?" popup.
+## Centers all Settings controls, adds the Reset Unlocks button under GadgetMenu, and builds the "Are you sure?" popup.
 func _setup_reset_unlocks_ui() -> void:
 	var settings_vbox := get_node_or_null("Settings/SettingPanel/VBoxContainer") as VBoxContainer
-	if settings_vbox and not settings_vbox.has_node("ResetUnlocksButton"):
-		var spacer := Control.new()
-		spacer.name = "ResetSpacer"
-		spacer.custom_minimum_size = Vector2(0, 10)
-		settings_vbox.add_child(spacer)
+	if settings_vbox:
+		# Center the entire stack vertically inside SettingPanel
+		settings_vbox.alignment = BoxContainer.ALIGNMENT_CENTER
 
-		reset_unlocks_button = Button.new()
-		reset_unlocks_button.name = "ResetUnlocksButton"
-		reset_unlocks_button.text = "Reset Unlocks"
-		reset_unlocks_button.custom_minimum_size = Vector2(0, 42)
-		reset_unlocks_button.add_theme_font_size_override("font_size", 22)
-		reset_unlocks_button.pressed.connect(_on_reset_unlocks_pressed)
-		settings_vbox.add_child(reset_unlocks_button)
+		# Center text on existing Settings labels and dropdown
+		if res_label:
+			res_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+		var gadget_label := settings_vbox.get_node_or_null("GadgetLabel") as Label
+		if gadget_label:
+			gadget_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+		if gadget_menu:
+			gadget_menu.alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+		if not settings_vbox.has_node("ResetUnlocksButton"):
+			var spacer := Control.new()
+			spacer.name = "ResetSpacer"
+			spacer.custom_minimum_size = Vector2(0, 10)
+			settings_vbox.add_child(spacer)
+
+			reset_unlocks_button = Button.new()
+			reset_unlocks_button.name = "ResetUnlocksButton"
+			reset_unlocks_button.text = "Reset Unlocks"
+			reset_unlocks_button.alignment = HORIZONTAL_ALIGNMENT_CENTER
+			reset_unlocks_button.custom_minimum_size = Vector2(0, 42)
+			reset_unlocks_button.add_theme_font_size_override("font_size", 28)
+			reset_unlocks_button.pressed.connect(_on_reset_unlocks_pressed)
+			settings_vbox.add_child(reset_unlocks_button)
 
 	if reset_confirm_layer != null:
 		return
