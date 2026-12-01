@@ -1,4 +1,4 @@
-## Singleton database manager handling real-time run telemetry, score calculations, SQLite data persistence, and aggregate lifetime analytics.
+## Singleton database manager handling real-time run telemetry, score calculations, SQLite data persistence, store unlocks, and aggregate lifetime analytics.
 extends Node
 
 ## SQLite database instance reference.
@@ -22,6 +22,17 @@ var crystal_score: int = 0
 const GADGET_POINTS: int = 1000
 var gadget_score: int = 0
 
+# Store & Coin Economy constants
+const POINTS_PER_COIN: int = 100
+const GADGET_COST: int = 1000
+const GADGET_UNLOCK_ORDER: Array[String] = [
+	"pulse_wave",
+	"magnet",
+	"power_armor",
+	"hoverboard",
+	"overdriven_rocket"
+]
+
 # Stat tracking counters logged during each run
 var power_crystals: int = 0
 var gadgets: int = 0
@@ -31,21 +42,33 @@ var robot_crash: int = 0
 var scaffolding_crash: int = 0
 var drone_crash: int = 0
 
-# Shop Related Things
+# Shop Related Things (persisted in SQLite)
 var coins: int = 100
-var unlocked_gadgets: Array = []
+var last_run_coins_earned: int = 0
+var unlocked_gadgets: Array[String] = []
 
 # Starting Gadget
 var chosen_starting_gadget: String = "None"
 
+## Maps gadget IDs to their signature hex colors.
+const GADGET_COLOR_HEX: Dictionary = {
+	"pulse_wave": "#f233d9",
+	"magnet": "#f24040",
+	"power_armor": "#33f259",
+	"hoverboard": "#ffffff",
+	"overdriven_rocket": "#ff8c00"
+}
 
-## Initializes SQLite database connection and creates required tables upon engine launch.
+## Initializes SQLite database connection, creates required tables, and loads saved store state.
 func _ready() -> void:
 	db = SQLite.new()
 	db.path = "user://game_data.db"
 	db.open_db()
 	
 	create_stats_table()
+	create_leaderboard_table()
+	create_store_tables()
+	load_store_data()
 
 
 ## Executes SQL DDL query to establish the stats table schema if missing.
@@ -69,6 +92,159 @@ func create_stats_table() -> void:
 	);
 	"""
 	db.query(stats_query)
+
+## Executes SQL DDL query to establish the top 10 leaderboard table schema if missing.
+func create_leaderboard_table() -> void:
+	var leaderboard_query := """
+	CREATE TABLE IF NOT EXISTS leaderboard (
+		entry_id INTEGER PRIMARY KEY AUTOINCREMENT,
+		player_name TEXT NOT NULL,
+		score INTEGER NOT NULL,
+		starting_gadget TEXT NOT NULL DEFAULT 'None'
+	);
+	"""
+	db.query(leaderboard_query)
+
+
+## Executes SQL DDL queries to establish persistent wallet and unlocked gadget tables.
+func create_store_tables() -> void:
+	var wallet_query := """
+	CREATE TABLE IF NOT EXISTS player_wallet (
+		wallet_id INTEGER PRIMARY KEY CHECK (wallet_id = 1),
+		coins INTEGER NOT NULL DEFAULT 0,
+		chosen_starting_gadget TEXT NOT NULL DEFAULT 'None'
+	);
+	"""
+	db.query(wallet_query)
+	db.query("INSERT OR IGNORE INTO player_wallet (wallet_id, coins, chosen_starting_gadget) VALUES (1, 0, 'None');")
+
+	var unlocks_query := """
+	CREATE TABLE IF NOT EXISTS unlocked_gadgets (
+		gadget_id TEXT PRIMARY KEY
+	);
+	"""
+	db.query(unlocks_query)
+
+
+## Loads persisted coin balance, chosen starting gadget, and permanently unlocked gadgets from SQLite.
+func load_store_data() -> void:
+	db.query("SELECT coins, chosen_starting_gadget FROM player_wallet WHERE wallet_id = 1;")
+	if db.query_result and db.query_result.size() > 0:
+		coins = int(db.query_result[0].get("coins", 0))
+		chosen_starting_gadget = str(db.query_result[0].get("chosen_starting_gadget", "None"))
+
+	unlocked_gadgets.clear()
+	db.query("SELECT gadget_id FROM unlocked_gadgets;")
+	if db.query_result:
+		for row in db.query_result:
+			var gid: String = str(row.get("gadget_id", ""))
+			if not gid.is_empty() and not unlocked_gadgets.has(gid):
+				unlocked_gadgets.append(gid)
+
+	# Ensure the saved starting gadget is actually unlocked
+	if chosen_starting_gadget != "None" and not unlocked_gadgets.has(chosen_starting_gadget):
+		chosen_starting_gadget = "None"
+		save_wallet()
+
+
+## Saves current coin balance and chosen starting gadget to SQLite.
+func save_wallet() -> void:
+	var safe_gadget: String = chosen_starting_gadget.replace("'", "''")
+	db.query("UPDATE player_wallet SET coins = %d, chosen_starting_gadget = '%s' WHERE wallet_id = 1;" % [coins, safe_gadget])
+
+
+## Returns true if the given gadget ID has been permanently unlocked.
+func is_gadget_unlocked(gadget_id: String) -> bool:
+	return unlocked_gadgets.has(gadget_id)
+
+
+## Returns the next gadget ID in the sequential unlock order, or "" if all are unlocked.
+func get_next_purchasable_gadget() -> String:
+	for gid in GADGET_UNLOCK_ORDER:
+		if not unlocked_gadgets.has(gid):
+			return gid
+	return ""
+
+
+## Attempts to purchase and permanently unlock a gadget in sequential order.
+## Returns one of: "UNLOCKED", "NOT_ENOUGH", "LOCKED", or "ALREADY_UNLOCKED".
+func purchase_gadget(gadget_id: String) -> String:
+	if is_gadget_unlocked(gadget_id):
+		return "ALREADY_UNLOCKED"
+
+	if gadget_id != get_next_purchasable_gadget():
+		return "LOCKED"
+
+	if coins < GADGET_COST:
+		return "NOT_ENOUGH"
+
+	coins -= GADGET_COST
+	unlocked_gadgets.append(gadget_id)
+	var safe_id: String = gadget_id.replace("'", "''")
+	db.query("INSERT OR IGNORE INTO unlocked_gadgets (gadget_id) VALUES ('%s');" % safe_id)
+	save_wallet()
+	return "UNLOCKED"
+
+
+## Returns true if the given score qualifies for the Top 10 leaderboard.
+func is_top_10_score(score: int) -> bool:
+	if score <= 0:
+		return false
+	var current_top: Array = get_top_leaderboard(10)
+	if current_top.size() < 10:
+		return true
+	var lowest_top_score: int = int(current_top.back().get("score", 0))
+	return score > lowest_top_score
+
+
+## Inserts a new high score entry and trims the leaderboard table to the Top 10 scores.
+func add_leaderboard_entry(player_name: String, score: int, gadget_used: String = chosen_starting_gadget) -> void:
+	var clean_name: String = player_name.strip_edges()
+	if clean_name.is_empty():
+		clean_name = "PLAYER"
+
+	var clean_gadget: String = gadget_used.strip_edges()
+	if clean_gadget.is_empty():
+		clean_gadget = "None"
+
+	db.insert_row("leaderboard", {
+		"player_name": clean_name,
+		"score": score,
+		"starting_gadget": clean_gadget
+	})
+
+	# Keep only the top 10 rows ordered by highest score, breaking ties by earliest entry
+	var prune_query := """
+	DELETE FROM leaderboard
+	WHERE entry_id NOT IN (
+		SELECT entry_id FROM leaderboard
+		ORDER BY score DESC, entry_id ASC
+		LIMIT 10
+	);
+	"""
+	db.query(prune_query)
+
+
+## Queries and returns the top leaderboard entries sorted from highest to lowest score.
+func get_top_leaderboard(limit: int = 10) -> Array:
+	var query := """
+	SELECT entry_id, player_name, score, starting_gadget
+	FROM leaderboard
+	ORDER BY score DESC, entry_id ASC
+	LIMIT %d;
+	""" % limit
+	db.query(query)
+	return db.query_result.duplicate() if db.query_result else []
+
+
+## Returns a BBCode colored dash prefix for the given gadget, or an empty string if no gadget was used.
+func get_gadget_dash_bbcode(gadget_key: String) -> String:
+	if gadget_key.is_empty() or gadget_key == "None" or gadget_key == "None (Standard Run)":
+		return ""
+	var hex_color: String = GADGET_COLOR_HEX.get(gadget_key, "")
+	if hex_color.is_empty():
+		return ""
+	return "[b][color=%s]-[/color][/b] " % hex_color
 
 
 ## Tracks distance moved during an active run and calculates corresponding travel score points.
@@ -166,6 +342,7 @@ func reset_run_stats() -> void:
 	robot_crash = 0
 	scaffolding_crash = 0
 	drone_crash = 0
+	last_run_coins_earned = 0
 
 
 ## Queries database for high scores and aggregated lifetime player analytics.
@@ -193,10 +370,13 @@ func lifetime_stats() -> Dictionary:
 		return db.query_result[0]
 	return {}
 
-## Adds coins to your current coin count
+## Awards 1 coin per 100 points scored in the completed run and persists the new balance.
 func add_coins() -> int:
 	@warning_ignore("integer_division")
-	DatabaseManager.coins += display_score() / 300
-	@warning_ignore("integer_division")
-	return display_score() / 300
+	var earned: int = display_score() / POINTS_PER_COIN
+	last_run_coins_earned = earned
+	if earned > 0:
+		coins += earned
+		save_wallet()
+	return earned
 	
