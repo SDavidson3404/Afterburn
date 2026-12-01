@@ -9,6 +9,8 @@ extends Node2D
 @onready var scores_label: RichTextLabel = $Leaderboard/LeaderboardPanel/VBoxContainer/Scores
 @onready var res_label: Label = $Settings/SettingPanel/VBoxContainer/ResLabel
 @onready var h_slider: HSlider = $Settings/SettingPanel/VBoxContainer/HSlider
+var reset_unlocks_button: Button = null
+var reset_confirm_layer: CanvasLayer = null
 
 const PLACE_NAMES: Array[String] = [
 	"1st Place:",
@@ -47,6 +49,7 @@ func _ready() -> void:
 			gadget_menu.select(i)
 
 	_update_leaderboard_display()
+	_setup_reset_unlocks_ui()
 
 
 func _on_quit_pressed() -> void:
@@ -182,3 +185,104 @@ func _on_h_slider_value_changed(value: float) -> void:
 	if res_label:
 		res_label.text = "UI Scale: " + str(value) + "x"
 	get_window().content_scale_factor = value
+
+
+## Adds the Reset Unlocks button under GadgetMenu and builds the "Are you sure?" popup.
+func _setup_reset_unlocks_ui() -> void:
+	var settings_vbox := get_node_or_null("Settings/SettingPanel/VBoxContainer") as VBoxContainer
+	if settings_vbox and not settings_vbox.has_node("ResetUnlocksButton"):
+		var spacer := Control.new()
+		spacer.name = "ResetSpacer"
+		spacer.custom_minimum_size = Vector2(0, 10)
+		settings_vbox.add_child(spacer)
+
+		reset_unlocks_button = Button.new()
+		reset_unlocks_button.name = "ResetUnlocksButton"
+		reset_unlocks_button.text = "Reset Unlocks"
+		reset_unlocks_button.custom_minimum_size = Vector2(0, 42)
+		reset_unlocks_button.add_theme_font_size_override("font_size", 22)
+		reset_unlocks_button.pressed.connect(_on_reset_unlocks_pressed)
+		settings_vbox.add_child(reset_unlocks_button)
+
+	if reset_confirm_layer != null:
+		return
+
+	reset_confirm_layer = CanvasLayer.new()
+	reset_confirm_layer.name = "ResetConfirmLayer"
+	reset_confirm_layer.layer = 20
+	reset_confirm_layer.visible = false
+	add_child(reset_confirm_layer)
+
+	var backdrop := ColorRect.new()
+	backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
+	backdrop.color = Color(0.0, 0.0, 0.0, 0.65)
+	reset_confirm_layer.add_child(backdrop)
+
+	var confirm_panel := PanelContainer.new()
+	confirm_panel.set_anchors_preset(Control.PRESET_CENTER)
+	confirm_panel.offset_left = -150.0
+	confirm_panel.offset_top = -80.0
+	confirm_panel.offset_right = 150.0
+	confirm_panel.offset_bottom = 80.0
+	confirm_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	confirm_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	reset_confirm_layer.add_child(confirm_panel)
+
+	var vbox := VBoxContainer.new()
+	vbox.custom_minimum_size = Vector2(280, 140)
+	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	vbox.add_theme_constant_override("separation", 18)
+	confirm_panel.add_child(vbox)
+
+	var title_label := Label.new()
+	title_label.text = "Are you sure?"
+	title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title_label.add_theme_font_size_override("font_size", 26)
+	vbox.add_child(title_label)
+
+	var hbox := HBoxContainer.new()
+	hbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	hbox.add_theme_constant_override("separation", 20)
+	vbox.add_child(hbox)
+
+	var yes_button := Button.new()
+	yes_button.text = "YES"
+	yes_button.custom_minimum_size = Vector2(100, 45)
+	yes_button.add_theme_font_size_override("font_size", 20)
+	yes_button.pressed.connect(_on_reset_confirm_yes_pressed)
+	hbox.add_child(yes_button)
+
+	var no_button := Button.new()
+	no_button.text = "NO"
+	no_button.custom_minimum_size = Vector2(100, 45)
+	no_button.add_theme_font_size_override("font_size", 20)
+	no_button.pressed.connect(_on_reset_confirm_no_pressed)
+	hbox.add_child(no_button)
+
+
+func _on_reset_unlocks_pressed() -> void:
+	if reset_confirm_layer:
+		reset_confirm_layer.show()
+
+
+func _on_reset_confirm_no_pressed() -> void:
+	if reset_confirm_layer:
+		reset_confirm_layer.hide()
+
+
+func _on_reset_confirm_yes_pressed() -> void:
+	if get_node_or_null("/root/DatabaseManager"):
+		DatabaseManager.reset_unlocks_and_coins()
+
+	# Reset Starting Gadget dropdown back to "None" only
+	if gadget_menu:
+		gadget_menu.clear()
+		gadget_menu.add_item("None", 0)
+		gadget_menu.select(0)
+
+	# Refresh Shop UI immediately in case it is currently open
+	if shop and shop.has_method("refresh_shop_ui"):
+		shop.refresh_shop_ui()
+
+	if reset_confirm_layer:
+		reset_confirm_layer.hide()

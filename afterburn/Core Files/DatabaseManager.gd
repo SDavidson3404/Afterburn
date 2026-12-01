@@ -380,3 +380,13 @@ func add_coins() -> int:
 		coins += earned
 		save_wallet()
 	return earned
+
+
+## Resets coins, unlocked gadgets, and the chosen starting gadget without touching stats or leaderboards.
+func reset_unlocks_and_coins() -> void:
+	coins = 0
+	last_run_coins_earned = 0
+	unlocked_gadgets.clear()
+	chosen_starting_gadget = "None"
+	db.query("DELETE FROM unlocked_gadgets;")
+	save_wallet()
