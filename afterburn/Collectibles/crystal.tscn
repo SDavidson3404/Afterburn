@@ -4,18 +4,11 @@
 [ext_resource type="PackedScene" uid="uid://s7vdp82ujmq7" path="res://Collectibles/collectible_template.tscn" id="1_lqwqg"]
 [ext_resource type="PackedScene" uid="uid://ljppv7xwdmei" path="res://Collectibles/crystal_model.tscn" id="3_joqe1"]
 
-[sub_resource type="CylinderShape3D" id="CylinderShape3D_fnnny"]
-height = 3.2
-radius = 0.8
-
 [node name="Crystal" type="Node3D" unique_id=1056975304]
 script = ExtResource("1_2kwii")
 Name = "Crystal"
 
 [node name="CollectibleTemplate" parent="." unique_id=1412815026 instance=ExtResource("1_lqwqg")]
-
-[node name="CollisionShape3D2" type="CollisionShape3D" parent="CollectibleTemplate" unique_id=1155668452]
-shape = SubResource("CylinderShape3D_fnnny")
 
 [node name="Crystal" parent="CollectibleTemplate" unique_id=591534376 instance=ExtResource("3_joqe1")]
 transform = Transform3D(0.3, 0, 0, 0, 0.3, 0, 0, 0, 0.3, 0, 0, 0)

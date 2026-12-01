@@ -50,12 +50,15 @@ var gravity_multiplier: float = 1.0
 var dash_decel_multiplier: float = 1.0
 var dash_decel_rate: float = 0.0
 var _hit_blink_tween: Tween = null
+var surge_meter_container: HBoxContainer = null
+var surge_meter_blocks: Array[ColorRect] = []
 
 ## Runs when the scene is instanced or loaded in
 func _ready() -> void:
 	
 	# Apply the power node's signals signals
 	connect_signals()
+	_setup_surge_meter()
 	
 	if power_node:
 		_update_power_meter_color(power_node.current_power)
@@ -226,8 +229,29 @@ func _physics_process(delta: float) -> void:
 		# If player is not on floor, apply gravity
 		body.velocity.y -= (GRAVITY * gravity_multiplier) * delta
 	
-	# Move the body according to the set velocities
+	# Move the body according to the set velocities and sweep for high-speed pickups
+	var prev_body_pos: Vector3 = body.global_position
 	body.move_and_slide()
+	_check_swept_collectible_pickups(prev_body_pos, body.global_position)
+
+## Sweeps the player's path between physics ticks so high speeds cannot tunnel past collectibles.
+func _check_swept_collectible_pickups(prev_pos: Vector3, curr_pos: Vector3) -> void:
+	const PICKUP_XZ_RADIUS: float = 1.3 # Collectible radius (0.8) + Player capsule radius (0.5)
+	var pickup_y_half_height: float = 2.0 if is_sliding else 2.6 # Collectible half-height (1.6) + Player half-height
+
+	for item in get_tree().get_nodes_in_group("Collectibles"):
+		if not is_instance_valid(item) or item.is_queued_for_deletion() or not (item is Node3D):
+			continue
+
+		var item_pos: Vector3 = item.global_position
+		var closest: Vector3 = Geometry3D.get_closest_point_to_segment(item_pos, prev_pos, curr_pos)
+
+		var xz_dist: float = Vector2(closest.x - item_pos.x, closest.z - item_pos.z).length()
+		var y_dist: float = absf(closest.y - item_pos.y)
+
+		if xz_dist <= PICKUP_XZ_RADIUS and y_dist <= pickup_y_half_height:
+			if item.has_method("_on_body_entered"):
+				item._on_body_entered(body)
 
 ## Registers a dodge maneuver and awards compounding points (100, 200, 300...) per obstacle in current jump or slide.
 func register_dodge(dodge_type: String) -> void:
@@ -270,6 +294,7 @@ func connect_signals():
 	power_node.game_over_triggered.connect(lose)
 	Wall_Detection.Wall_Hit.connect(hit)
 	animation_player.animation_finished.connect(_on_animation_finished)
+	power_node.overdrive_surge_changed.connect(_on_overdrive_surge_changed)
 
 ## Updates the power meter color when suit power changes
 func _on_power_changed(current_power: float, _max_power: float) -> void:
@@ -283,6 +308,76 @@ func _update_power_meter_color(current_power: float) -> void:
 		power_meter.modulate = POWER_METER_LOW_COLOR
 	else:
 		power_meter.modulate = POWER_METER_NORMAL_COLOR
+
+## Builds the 10-block Overdrive Surge meter directly over the Power Meter's bounds
+func _setup_surge_meter() -> void:
+	if not power_meter or not $Body/UI:
+		return
+
+	surge_meter_container = HBoxContainer.new()
+	surge_meter_container.name = "OverdriveSurgeMeter"
+	surge_meter_container.position = power_meter.position
+	surge_meter_container.size = power_meter.size
+	surge_meter_container.add_theme_constant_override("separation", 5)
+	surge_meter_container.visible = false
+	$Body/UI.add_child(surge_meter_container)
+
+	var block_count: int = power_node.overdrive_surge_max_hits if (power_node and "overdrive_surge_max_hits" in power_node) else 10
+	surge_meter_blocks.clear()
+	for i in range(block_count):
+		var block := ColorRect.new()
+		block.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		block.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		block.color = Color(0.75, 0.75, 0.75, 1.0)
+		surge_meter_container.add_child(block)
+		surge_meter_blocks.append(block)
+
+## Switches between the normal Power Meter and the 10-block Overdrive Surge meter
+func _on_overdrive_surge_changed(is_active: bool, hits_remaining: int, max_hits: int) -> void:
+	if not surge_meter_container or not power_meter:
+		return
+
+	if not is_active:
+		surge_meter_container.visible = false
+		power_meter.visible = true
+		if power_node:
+			_update_power_meter_color(power_node.current_power)
+		return
+
+	power_meter.visible = false
+	surge_meter_container.visible = true
+
+	# Rebuild blocks if overdrive_surge_max_hits was changed in the Inspector
+	if surge_meter_blocks.size() != max_hits:
+		for child in surge_meter_container.get_children():
+			child.queue_free()
+		surge_meter_blocks.clear()
+		for i in range(max_hits):
+			var block := ColorRect.new()
+			block.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			block.size_flags_vertical = Control.SIZE_EXPAND_FILL
+			surge_meter_container.add_child(block)
+			surge_meter_blocks.append(block)
+
+	# Ramp color smoothly from neutral gray-white (10 left) to vivid bright red (1 left)
+	var damage_ratio: float = clampf(float(max_hits - hits_remaining) / float(maxi(1, max_hits - 1)), 0.0, 1.0)
+	var block_color: Color
+	if hits_remaining <= 1:
+		block_color = Color(1.0, 0.0, 0.0, 1.0)
+	else:
+		block_color = Color(
+			lerpf(0.75, 0.96, damage_ratio),
+			lerpf(0.75, 0.14, damage_ratio),
+			lerpf(0.75, 0.14, damage_ratio),
+			1.0
+		)
+
+	for i in range(surge_meter_blocks.size()):
+		if i < hits_remaining:
+			surge_meter_blocks[i].color = block_color
+		else:
+			# Transparent keeps remaining squares locked in place without stretching to fill gaps
+			surge_meter_blocks[i].color = Color(0.0, 0.0, 0.0, 0.0)
 
 ## Changes the color of the Invincibility UI
 func _on_power_invincibility_changed(is_invincible: bool) -> void:

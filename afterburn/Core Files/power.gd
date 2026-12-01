@@ -13,6 +13,9 @@ signal gadget_cooldown_changed(cooldown_progress: float, is_ready: bool)
 ## Emitted when a run terminates, triggering game over UI and data saving.
 signal game_over_triggered
 
+## Emitted when Overdrive Surge state or remaining surge hits change.
+signal overdrive_surge_changed(is_active: bool, hits_remaining: int, max_hits: int)
+
 @export_category("Run Configuration")
 ## Maximum suit power meter capacity.
 @export var max_power: float = 100.0
@@ -32,11 +35,14 @@ signal game_over_triggered
 ## Rate at which forward speed decays per second when power reaches zero.
 @export var coasting_deceleration: float = 5.0
 
-## Percentage of target_speed lost when hitting an obstacle while coasting (0.50 = 50%).
+## Percentage of current_speed lost when hitting an obstacle while coasting (0.50 = 50%).
 @export var coasting_crash_speed_percent: float = 0.50
 
 ## Minimum flat speed (m/s) lost when hitting an obstacle while coasting.
 @export var coasting_crash_min_speed_loss: float = 20.0
+
+## Total obstacle hits the player can take during Overdrive Surge before Game Over.
+@export var overdrive_surge_max_hits: int = 10
 
 ## Temporary invincibility duration granted when collecting crystals during speed catch-up.
 @export var crystal_invincibility_duration: float = 3.0
@@ -64,6 +70,7 @@ var is_gadget_ready: bool = true
 ## Overdriven Rocket state flags (overdrive_rocket_max_duration represents 50 fuel units)
 var has_overdriven_rocket: bool = false
 var is_overdrive_surge: bool = false
+var overdrive_surge_hits_remaining: int = 0
 var is_overcharged: bool = false
 var overdrive_rocket_timer: float = 0.0
 var overdrive_rocket_max_duration: float = 50.0
@@ -104,6 +111,8 @@ func start_run() -> void:
 	coasting_deceleration_multiplier = 1.0
 	has_overdriven_rocket = false
 	is_overdrive_surge = false
+	overdrive_surge_hits_remaining = 0
+	overdrive_surge_changed.emit(false, 0, overdrive_surge_max_hits)
 	active_armor_layers.clear()
 	current_power = max_power
 	current_speed = base_speed
@@ -234,7 +243,10 @@ func collect_crystal() -> void:
 
 	if is_overdrive_surge:
 		is_overdrive_surge = false
+		overdrive_surge_hits_remaining = 0
 		current_speed = target_speed
+		overdrive_surge_changed.emit(false, 0, overdrive_surge_max_hits)
+		
 	is_coasting = false
 
 	# Grant catch-up invincibility if collecting a crystal while running below target speed
@@ -293,7 +305,9 @@ func _handle_zero_power() -> void:
 	if has_overdriven_rocket:
 		if not is_overdrive_surge:
 			print("[POWER EXHAUSTED] Suit fuel depleted! Initiating OVERDRIVE SURGE!")
-		is_overdrive_surge = true
+			is_overdrive_surge = true
+			overdrive_surge_hits_remaining = overdrive_surge_max_hits
+			overdrive_surge_changed.emit(true, overdrive_surge_hits_remaining, overdrive_surge_max_hits)
 		if player and player.current_speed > current_speed:
 			current_speed = player.current_speed
 	else:
@@ -363,10 +377,15 @@ func activate_overdrive_rocket() -> void:
 	print("[OVERDRIVE ROCKET] Rocket added! Active stacks: ", overdrive_rocket_timers.size())
 
 	if is_overdrive_surge or is_coasting:
+		var was_surge: bool = is_overdrive_surge
 		is_overdrive_surge = false
 		is_coasting = false
+		if was_surge:
+			overdrive_surge_hits_remaining = 0
+			overdrive_surge_changed.emit(false, 0, overdrive_surge_max_hits)
 		if current_speed < target_speed:
 			speed_recovery_timer = crystal_invincibility_duration
+			
 	power_changed.emit(current_power, max_power)
 
 
@@ -412,15 +431,19 @@ func obstacle_hit(damage: float = 25.0) -> void:
 			print("[OBSTACLE HIT] Power Armor absorbed hit! Hits remaining: ", armor.hits_remaining)
 		return
 		
-	# Overdrive Surge still results in immediate game over on hit
+	# Overdrive Surge removes 1 of 10 blocks per hit, ending the run when the last block breaks
 	if is_overdrive_surge:
-		print("[OBSTACLE HIT] Collided with obstacle during Overdrive Surge! Immediate crash.")
-		end_run()
+		overdrive_surge_hits_remaining = maxi(0, overdrive_surge_hits_remaining - 1)
+		overdrive_surge_changed.emit(true, overdrive_surge_hits_remaining, overdrive_surge_max_hits)
+		print("[OBSTACLE HIT] Overdrive Surge hit! Blocks remaining: ", overdrive_surge_hits_remaining, "/", overdrive_surge_max_hits)
+		if overdrive_surge_hits_remaining <= 0:
+			print("[OBSTACLE HIT] Overdrive Surge integrity depleted! Game Over.")
+			end_run()
 		return
 
-	# Coasting collision reduces speed by 50% of target_speed (min 20 m/s), ending the run at 0
+	# Coasting collision reduces speed by 50% of current_speed (min 20 m/s), ending the run at 0
 	if is_coasting:
-		var speed_loss: float = maxf(target_speed * coasting_crash_speed_percent, coasting_crash_min_speed_loss) * obstacle_damage_multiplier
+		var speed_loss: float = maxf(current_speed * coasting_crash_speed_percent, coasting_crash_min_speed_loss) * obstacle_damage_multiplier
 		current_speed = maxf(0.0, current_speed - speed_loss)
 
 		# Apply the slowdown immediately to the player body so high-speed impacts don't lag behind
@@ -480,7 +503,11 @@ func end_run(emit_game_over: bool = true) -> void:
 		
 	is_run_active = false
 	is_coasting = false
-	is_overdrive_surge = false
+	if is_overdrive_surge:
+		is_overdrive_surge = false
+		overdrive_surge_hits_remaining = 0
+		overdrive_surge_changed.emit(false, 0, overdrive_surge_max_hits)
+		
 	is_invincible = false
 	current_speed = 0.0
 	if emit_game_over:
