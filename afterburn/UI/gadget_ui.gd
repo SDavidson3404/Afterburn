@@ -135,39 +135,38 @@ func _update_circle_stack() -> void:
 		active_circles.append(c)
 		right_index += 1
 
-	# 3. Draining & queued Overdriven Rocket circles (Displayed above the power meter, wrapping upward into rows)
+	# 3. Draining & queued Overdriven Rocket circles (Stacked bottom-to-top beside the vertical Power Meter)
 	if is_overcharged_state and "overdrive_rocket_timers" in power_node:
 		var rocket_timers: Array = power_node.overdrive_rocket_timers
 		var count: int = rocket_timers.size()
 		if count > 0:
-			# Query global rect of Power Meter bar or fallback to default coordinates
-			var pm_rect := Rect2(391.0, 585.0, 321.0, 27.0)
+			# Query global rect of Power Meter bar or fallback to default vertical coordinates
+			var pm_rect := Rect2(20.0, 150.0, 27.0, 360.0)
 			if player:
 				var pm = player.get_node_or_null("Body/UI/Power Meter") as Control
 				if pm:
 					pm_rect = pm.get_global_rect()
 
-			var max_per_row: int = 10
 			var circle_rad: float = 12.0
-			var margin_above: float = 6.0
-			var base_center_y: float = pm_rect.position.y - circle_rad - margin_above
-			var col_spacing: float = (pm_rect.size.x - (circle_rad * 2.0)) / float(max_per_row - 1)
-			var row_spacing: float = (circle_rad * 2.0) + 6.0
+			var max_per_col: int = 10
+			var margin_right: float = 8.0
+			var base_center_x: float = pm_rect.position.x + pm_rect.size.x + circle_rad + margin_right
+			var base_center_y: float = pm_rect.position.y + pm_rect.size.y - circle_rad
+			var row_spacing: float = (pm_rect.size.y - (circle_rad * 2.0)) / float(max_per_col - 1)
+			var col_spacing: float = (circle_rad * 2.0) + 6.0
 
 			for i in range(count):
-				# Slot 0 represents the leftmost position on the bottom row; higher stacks wrap upward
 				var slot_index: int = (count - 1) - i
 				@warning_ignore("integer_division")
-				var row_index: int = slot_index / max_per_row
-				var col_index: int = slot_index % max_per_row
+				var col_index: int = slot_index / max_per_col
+				var row_index: int = slot_index % max_per_col
 
-				var slot_x: float = pm_rect.position.x + circle_rad + (float(col_index) * col_spacing)
+				var slot_x: float = base_center_x + (float(col_index) * col_spacing)
 				var slot_y: float = base_center_y - (float(row_index) * row_spacing)
-				var target_screen_pos := Vector2(slot_x, slot_y)
 
 				var stack_circle := _create_circle_data("overdriven_rocket")
 				stack_circle.circle_radius = circle_rad
-				stack_circle.draw_pos = to_local(target_screen_pos)
+				stack_circle.draw_pos = to_local(Vector2(slot_x, slot_y))
 
 				if i == 0:
 					# Active draining rocket

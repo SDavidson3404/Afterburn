@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://lipxi2n8t1a2"]
 
-[ext_resource type="Script" uid="uid://bxgjwgk0j7gim" path="res://Menus/main_menu.gd" id="1_jf8mj"]
+[ext_resource type="Script" uid="uid://dxvkd2xbrxjyi" path="res://Menus/main_menu.gd" id="1_jf8mj"]
 [ext_resource type="Script" uid="uid://dy7chhiudqqwh" path="res://Menus/shop.gd" id="2_p3jrs"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fnnny"]

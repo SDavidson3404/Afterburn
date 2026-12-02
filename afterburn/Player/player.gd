@@ -19,8 +19,8 @@ signal dashing # A signal for when dashing
 @export var power_node: Node # The node that controls the power of the skateboard
 @export var Wall_Detection: Node3D # The script that detects when walls are hit
 @export var game_over_screen: CanvasLayer
-@export var surge_flash_dark_color: Color = Color(0.35, 0.0, 0.0, 1.0)
-@export var surge_flash_bright_color: Color = Color(1.5, 0.0, 0.0, 1.0)
+@export var surge_flash_dark_color: Color = Color(0.45, 0.0, 0.0, 1.0)
+@export var surge_flash_bright_color: Color = Color(1.0, 0.22, 0.18, 1.0)
 @export var surge_flash_speed: float = 6.0 # Full dark -> bright -> dark cycles per second
 
 # Constants
@@ -54,12 +54,15 @@ var dash_decel_multiplier: float = 1.0
 var dash_decel_rate: float = 0.0
 var _hit_blink_tween: Tween = null
 var _surge_flash_time: float = 0.0
+var _surge_fill_style: StyleBoxFlat = null
+var _surge_bg_style: StyleBoxFlat = null
 
 ## Runs when the scene is instanced or loaded in
 func _ready() -> void:
 	
 	# Apply the power node's signals signals
 	connect_signals()
+	_setup_surge_meter_styles()
 	
 	if power_node:
 		_update_power_meter_color(power_node.current_power)
@@ -159,12 +162,12 @@ func _physics_process(delta: float) -> void:
 	if power_meter:
 		if power_node.is_overdrive_surge:
 			_surge_flash_time += delta
-			var flash_t: float = (cos(_surge_flash_time * surge_flash_speed * TAU) + 1.0) * 0.5
 			power_meter.max_value = power_node.overdrive_surge_max_health
 			power_meter.value = clampf(power_node.overdrive_surge_max_health - power_node.overdrive_surge_health, 0.0, power_node.overdrive_surge_max_health)
-			power_meter.modulate = surge_flash_dark_color.lerp(surge_flash_bright_color, flash_t)
+			_apply_surge_meter_visuals()
 		else:
 			_surge_flash_time = 0.0
+			_clear_surge_meter_visuals()
 			power_meter.max_value = power_node.max_power
 			power_meter.value = minf(power_node.current_power, power_node.max_power)
 			_update_power_meter_color(power_node.current_power)
@@ -321,6 +324,49 @@ func _update_power_meter_color(current_power: float) -> void:
 	else:
 		power_meter.modulate = POWER_METER_NORMAL_COLOR
 
+## Builds opaque, glowing StyleBoxFlat overrides used only while Overdrive Surge is active
+func _setup_surge_meter_styles() -> void:
+	_surge_bg_style = StyleBoxFlat.new()
+	_surge_bg_style.bg_color = Color(0.08, 0.0, 0.0, 0.85)
+	_surge_bg_style.border_width_left = 2
+	_surge_bg_style.border_width_top = 2
+	_surge_bg_style.border_width_right = 2
+	_surge_bg_style.border_width_bottom = 2
+	_surge_bg_style.set_corner_radius_all(4)
+	_surge_bg_style.shadow_size = 10
+
+	_surge_fill_style = StyleBoxFlat.new()
+	_surge_fill_style.set_corner_radius_all(4)
+	_surge_fill_style.shadow_size = 14
+
+## Applies the high-intensity flashing red fill, border, and glow during Overdrive Surge
+func _apply_surge_meter_visuals() -> void:
+	if not power_meter or not _surge_fill_style or not _surge_bg_style:
+		return
+
+	if not power_meter.has_theme_stylebox_override("fill"):
+		power_meter.add_theme_stylebox_override("fill", _surge_fill_style)
+	if not power_meter.has_theme_stylebox_override("background"):
+		power_meter.add_theme_stylebox_override("background", _surge_bg_style)
+
+	power_meter.modulate = POWER_METER_NORMAL_COLOR
+	var flash_t: float = (cos(_surge_flash_time * surge_flash_speed * TAU) + 1.0) * 0.5
+	var active_color: Color = surge_flash_dark_color.lerp(surge_flash_bright_color, flash_t)
+
+	_surge_fill_style.bg_color = active_color
+	_surge_fill_style.shadow_color = Color(1.0, 0.05, 0.05, lerpf(0.2, 0.95, flash_t))
+	_surge_bg_style.border_color = active_color
+	_surge_bg_style.shadow_color = Color(1.0, 0.0, 0.0, lerpf(0.1, 0.6, flash_t))
+
+## Restores the ProgressBar's normal theme styling when leaving Overdrive Surge
+func _clear_surge_meter_visuals() -> void:
+	if not power_meter:
+		return
+	if power_meter.has_theme_stylebox_override("fill"):
+		power_meter.remove_theme_stylebox_override("fill")
+	if power_meter.has_theme_stylebox_override("background"):
+		power_meter.remove_theme_stylebox_override("background")
+
 ## Updates the single Power Meter bar when entering, taking damage in, or exiting Overdrive Surge
 func _on_overdrive_surge_changed(is_active: bool, current_health: float, max_health: float) -> void:
 	if not power_meter:
@@ -328,6 +374,7 @@ func _on_overdrive_surge_changed(is_active: bool, current_health: float, max_hea
 
 	if not is_active:
 		_surge_flash_time = 0.0
+		_clear_surge_meter_visuals()
 		power_meter.max_value = power_node.max_power if power_node else 100.0
 		if power_node:
 			power_meter.value = minf(power_node.current_power, power_meter.max_value)
@@ -336,8 +383,7 @@ func _on_overdrive_surge_changed(is_active: bool, current_health: float, max_hea
 
 	power_meter.max_value = max_health
 	power_meter.value = clampf(max_health - current_health, 0.0, max_health)
-	var flash_t: float = (cos(_surge_flash_time * surge_flash_speed * TAU) + 1.0) * 0.5
-	power_meter.modulate = surge_flash_dark_color.lerp(surge_flash_bright_color, flash_t)
+	_apply_surge_meter_visuals()
 
 ## Changes the color of the Invincibility UI
 func _on_power_invincibility_changed(is_invincible: bool) -> void:
