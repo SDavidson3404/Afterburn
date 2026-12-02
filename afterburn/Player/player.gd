@@ -22,6 +22,7 @@ signal dashing # A signal for when dashing
 @export var surge_flash_dark_color: Color = Color(0.45, 0.0, 0.0, 1.0)
 @export var surge_flash_bright_color: Color = Color(1.0, 0.22, 0.18, 1.0)
 @export var surge_flash_speed: float = 6.0 # Full dark -> bright -> dark cycles per second
+@export var max_strafe_multiplier: float = 2.5 # Strafe speed multiplier when at max_speed
 
 # Constants
 const MIN_ROW_INDEX: int = -2 # The minimum row
@@ -138,6 +139,13 @@ func move_right() -> void:
 ## Set current row location to the location of the current row1
 func update_target_row() -> void: current_row_offset = int(row_index) * 3
 
+## Scales strafe speed linearly with current_speed, from 1x at base_speed up to 2.5x at max_speed.
+func _get_current_strafe_speed() -> float:
+	if not power_node or power_node.max_speed <= power_node.base_speed:
+		return STRAFE_SPEED
+	var clamped_speed: float = clampf(current_speed, power_node.base_speed, power_node.max_speed)
+	return remap(clamped_speed, power_node.base_speed, power_node.max_speed, STRAFE_SPEED, STRAFE_SPEED * max_strafe_multiplier)
+
 ## Runs 60 times a second
 func _physics_process(delta: float) -> void:
 	if not power_node or not power_node.is_run_active:
@@ -214,7 +222,7 @@ func _physics_process(delta: float) -> void:
 	current_speed = -body.velocity.z
 	
 	# move position of player to the current row and bring rows with body
-	body.global_position.x = move_toward(body.global_position.x, current_row_offset, STRAFE_SPEED * delta)
+	body.global_position.x = move_toward(body.global_position.x, current_row_offset, _get_current_strafe_speed() * delta)
 	
 	# Runs if space is pressed and you are on the floor
 	if Input.is_action_just_pressed("Space") and body.is_on_floor():
