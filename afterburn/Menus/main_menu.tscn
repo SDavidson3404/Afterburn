@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://lipxi2n8t1a2"]
 
 [ext_resource type="Script" uid="uid://dxvkd2xbrxjyi" path="res://Menus/main_menu.gd" id="1_jf8mj"]
-[ext_resource type="Script" uid="uid://dy7chhiudqqwh" path="res://Menus/shop.gd" id="2_p3jrs"]
+[ext_resource type="Script" uid="uid://krvhi1h3b568" path="res://Menus/shop.gd" id="2_p3jrs"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fnnny"]
 bg_color = Color(0, 0, 0, 1)
@@ -88,6 +88,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 45
 text = "Afterburn"
+horizontal_alignment = 1
 
 [node name="Start Game" type="Button" parent="Menu/PanelContainer/VBoxContainer" unique_id=858523421]
 layout_mode = 2
@@ -250,47 +251,65 @@ offset_top = 14.0
 offset_right = 776.0
 offset_bottom = 258.0
 
-[node name="Labels" type="VBoxContainer" parent="Shop/PanelContainer" unique_id=492118409]
+[node name="VBoxContainer" type="VBoxContainer" parent="Shop/PanelContainer" unique_id=933848067]
 layout_mode = 2
 
-[node name="PulseLabel" type="Label" parent="Shop/PanelContainer/Labels" unique_id=1831192605]
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "Pulse Wave"
-
-[node name="MagLabel" type="Label" parent="Shop/PanelContainer/Labels" unique_id=1522480398]
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "Magnet"
-
-[node name="PowerLabel" type="Label" parent="Shop/PanelContainer/Labels" unique_id=1294015271]
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "Power Armor"
-
-[node name="HoverLabel" type="Label" parent="Shop/PanelContainer/Labels" unique_id=1300688510]
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "Hoverboard"
-
-[node name="OverLabel" type="Label" parent="Shop/PanelContainer/Labels" unique_id=906850988]
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "Overdriven Rocket"
-
-[node name="CoinLabel" type="Label" parent="Shop/PanelContainer/Labels" unique_id=1759318609]
+[node name="CoinLabel" type="Label" parent="Shop/PanelContainer/VBoxContainer" unique_id=1759318609]
 layout_mode = 2
 theme_override_font_sizes/font_size = 36
-text = "Coin Count: X"
+text = "Coins: 0"
+horizontal_alignment = 1
 
-[node name="Buttons" type="VBoxContainer" parent="Shop" unique_id=2063094658]
-offset_left = 597.0
-offset_top = 17.0
-offset_right = 770.0
-offset_bottom = 261.0
-
-[node name="PulseButton" type="Button" parent="Shop/Buttons" unique_id=785167320]
+[node name="ItemsContainer" type="HBoxContainer" parent="Shop/PanelContainer/VBoxContainer" unique_id=456171809]
 layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Labels" type="VBoxContainer" parent="Shop/PanelContainer/VBoxContainer/ItemsContainer" unique_id=492118409]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="PulseLabel" type="Label" parent="Shop/PanelContainer/VBoxContainer/ItemsContainer/Labels" unique_id=1831192605]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 22
+text = "Pulse Wave"
+vertical_alignment = 1
+
+[node name="MagLabel" type="Label" parent="Shop/PanelContainer/VBoxContainer/ItemsContainer/Labels" unique_id=1522480398]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 22
+text = "Magnet"
+vertical_alignment = 1
+
+[node name="PowerLabel" type="Label" parent="Shop/PanelContainer/VBoxContainer/ItemsContainer/Labels" unique_id=1294015271]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 22
+text = "Power Armor"
+vertical_alignment = 1
+
+[node name="HoverLabel" type="Label" parent="Shop/PanelContainer/VBoxContainer/ItemsContainer/Labels" unique_id=1300688510]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 22
+text = "Hoverboard"
+vertical_alignment = 1
+
+[node name="OverLabel" type="Label" parent="Shop/PanelContainer/VBoxContainer/ItemsContainer/Labels" unique_id=906850988]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 22
+text = "Overdriven Rocket"
+vertical_alignment = 1
+
+[node name="Buttons" type="VBoxContainer" parent="Shop/PanelContainer/VBoxContainer/ItemsContainer" unique_id=2063094658]
+custom_minimum_size = Vector2(173, 0)
+layout_mode = 2
+
+[node name="PulseButton" type="Button" parent="Shop/PanelContainer/VBoxContainer/ItemsContainer/Buttons" unique_id=785167320]
+layout_mode = 2
+size_flags_vertical = 3
 theme_override_font_sizes/font_size = 19
 theme_override_styles/normal = SubResource("StyleBoxFlat_1k3a8")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_405oi")
@@ -299,8 +318,9 @@ theme_override_styles/disabled = SubResource("StyleBoxFlat_ygn46")
 theme_override_styles/focus = SubResource("StyleBoxFlat_ygn46")
 text = "100"
 
-[node name="MagButton" type="Button" parent="Shop/Buttons" unique_id=93916978]
+[node name="MagButton" type="Button" parent="Shop/PanelContainer/VBoxContainer/ItemsContainer/Buttons" unique_id=93916978]
 layout_mode = 2
+size_flags_vertical = 3
 theme_override_font_sizes/font_size = 19
 theme_override_styles/normal = SubResource("StyleBoxFlat_1k3a8")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_405oi")
@@ -309,8 +329,9 @@ theme_override_styles/disabled = SubResource("StyleBoxFlat_ygn46")
 theme_override_styles/focus = SubResource("StyleBoxFlat_ygn46")
 text = "200"
 
-[node name="PowerButton" type="Button" parent="Shop/Buttons" unique_id=1809036591]
+[node name="PowerButton" type="Button" parent="Shop/PanelContainer/VBoxContainer/ItemsContainer/Buttons" unique_id=1809036591]
 layout_mode = 2
+size_flags_vertical = 3
 theme_override_font_sizes/font_size = 19
 theme_override_styles/normal = SubResource("StyleBoxFlat_1k3a8")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_405oi")
@@ -319,8 +340,9 @@ theme_override_styles/disabled = SubResource("StyleBoxFlat_ygn46")
 theme_override_styles/focus = SubResource("StyleBoxFlat_ygn46")
 text = "300"
 
-[node name="HoverButton" type="Button" parent="Shop/Buttons" unique_id=1790808405]
+[node name="HoverButton" type="Button" parent="Shop/PanelContainer/VBoxContainer/ItemsContainer/Buttons" unique_id=1790808405]
 layout_mode = 2
+size_flags_vertical = 3
 theme_override_font_sizes/font_size = 19
 theme_override_styles/normal = SubResource("StyleBoxFlat_1k3a8")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_405oi")
@@ -329,8 +351,9 @@ theme_override_styles/disabled = SubResource("StyleBoxFlat_ygn46")
 theme_override_styles/focus = SubResource("StyleBoxFlat_ygn46")
 text = "400"
 
-[node name="OverButton" type="Button" parent="Shop/Buttons" unique_id=380567610]
+[node name="OverButton" type="Button" parent="Shop/PanelContainer/VBoxContainer/ItemsContainer/Buttons" unique_id=380567610]
 layout_mode = 2
+size_flags_vertical = 3
 theme_override_font_sizes/font_size = 19
 theme_override_styles/normal = SubResource("StyleBoxFlat_1k3a8")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_405oi")
@@ -348,8 +371,8 @@ text = "500"
 [connection signal="value_changed" from="Settings/SettingPanel/VBoxContainer/HSlider" to="." method="_on_h_slider_value_changed"]
 [connection signal="item_selected" from="Settings/SettingPanel/VBoxContainer/GadgetMenu" to="." method="_on_gadget_menu_item_selected"]
 [connection signal="bought" from="Shop" to="." method="_on_shop_bought"]
-[connection signal="pressed" from="Shop/Buttons/PulseButton" to="Shop" method="get_item" binds= [0]]
-[connection signal="pressed" from="Shop/Buttons/MagButton" to="Shop" method="get_item" binds= [1]]
-[connection signal="pressed" from="Shop/Buttons/PowerButton" to="Shop" method="get_item" binds= [2]]
-[connection signal="pressed" from="Shop/Buttons/HoverButton" to="Shop" method="get_item" binds= [3]]
-[connection signal="pressed" from="Shop/Buttons/OverButton" to="Shop" method="get_item" binds= [4]]
+[connection signal="pressed" from="Shop/PanelContainer/VBoxContainer/ItemsContainer/Buttons/PulseButton" to="Shop" method="get_item" binds= [0]]
+[connection signal="pressed" from="Shop/PanelContainer/VBoxContainer/ItemsContainer/Buttons/MagButton" to="Shop" method="get_item" binds= [1]]
+[connection signal="pressed" from="Shop/PanelContainer/VBoxContainer/ItemsContainer/Buttons/PowerButton" to="Shop" method="get_item" binds= [2]]
+[connection signal="pressed" from="Shop/PanelContainer/VBoxContainer/ItemsContainer/Buttons/HoverButton" to="Shop" method="get_item" binds= [3]]
+[connection signal="pressed" from="Shop/PanelContainer/VBoxContainer/ItemsContainer/Buttons/OverButton" to="Shop" method="get_item" binds= [4]]

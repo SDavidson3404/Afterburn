@@ -2,12 +2,12 @@ extends CanvasLayer
 
 signal bought(item: String)
 
-@onready var pulse_button: Button = $Buttons/PulseButton
-@onready var mag_button: Button = $Buttons/MagButton
-@onready var power_button: Button = $Buttons/PowerButton
-@onready var hover_button: Button = $Buttons/HoverButton
-@onready var over_button: Button = $Buttons/OverButton
-@onready var coin_label: Label = $PanelContainer/Labels/CoinLabel
+@onready var pulse_button: Button = $PanelContainer/VBoxContainer/ItemsContainer/Buttons/PulseButton
+@onready var mag_button: Button = $PanelContainer/VBoxContainer/ItemsContainer/Buttons/MagButton
+@onready var power_button: Button = $PanelContainer/VBoxContainer/ItemsContainer/Buttons/PowerButton
+@onready var hover_button: Button = $PanelContainer/VBoxContainer/ItemsContainer/Buttons/HoverButton
+@onready var over_button: Button = $PanelContainer/VBoxContainer/ItemsContainer/Buttons/OverButton
+@onready var coin_label: Label = $PanelContainer/VBoxContainer/CoinLabel
 
 const GADGET_IDS: Array[String] = [
 	"pulse_wave",
