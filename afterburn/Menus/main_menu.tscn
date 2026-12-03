@@ -86,21 +86,29 @@ layout_mode = 2
 [node name="Label" type="Label" parent="Menu/PanelContainer/VBoxContainer" unique_id=415394380]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 45
+theme_override_font_sizes/font_size = 38
 text = "Afterburn"
 horizontal_alignment = 1
 
 [node name="Start Game" type="Button" parent="Menu/PanelContainer/VBoxContainer" unique_id=858523421]
 layout_mode = 2
-theme_override_font_sizes/font_size = 29
+theme_override_font_sizes/font_size = 24
 theme_override_styles/normal = SubResource("StyleBoxFlat_fnnny")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_r8tgl")
 theme_override_styles/hover = SubResource("StyleBoxFlat_her67")
 text = "Start Game"
 
+[node name="How to Play" type="Button" parent="Menu/PanelContainer/VBoxContainer" unique_id=1849409987]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_fnnny")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_r8tgl")
+theme_override_styles/hover = SubResource("StyleBoxFlat_her67")
+text = "How to Play"
+
 [node name="Settings" type="Button" parent="Menu/PanelContainer/VBoxContainer" unique_id=889810540]
 layout_mode = 2
-theme_override_font_sizes/font_size = 29
+theme_override_font_sizes/font_size = 24
 theme_override_styles/normal = SubResource("StyleBoxFlat_fnnny")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_r8tgl")
 theme_override_styles/hover = SubResource("StyleBoxFlat_her67")
@@ -108,7 +116,7 @@ text = "Settings"
 
 [node name="Stats" type="Button" parent="Menu/PanelContainer/VBoxContainer" unique_id=66596106]
 layout_mode = 2
-theme_override_font_sizes/font_size = 29
+theme_override_font_sizes/font_size = 24
 theme_override_styles/normal = SubResource("StyleBoxFlat_fnnny")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_r8tgl")
 theme_override_styles/hover = SubResource("StyleBoxFlat_her67")
@@ -116,16 +124,15 @@ text = "Stats"
 
 [node name="Shop" type="Button" parent="Menu/PanelContainer/VBoxContainer" unique_id=1717127342]
 layout_mode = 2
-theme_override_font_sizes/font_size = 29
+theme_override_font_sizes/font_size = 24
 theme_override_styles/normal = SubResource("StyleBoxFlat_fnnny")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_r8tgl")
 theme_override_styles/hover = SubResource("StyleBoxFlat_her67")
-text = "Shop
-"
+text = "Shop"
 
 [node name="Leaderboard" type="Button" parent="Menu/PanelContainer/VBoxContainer" unique_id=79835135]
 layout_mode = 2
-theme_override_font_sizes/font_size = 29
+theme_override_font_sizes/font_size = 24
 theme_override_styles/normal = SubResource("StyleBoxFlat_fnnny")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_r8tgl")
 theme_override_styles/hover = SubResource("StyleBoxFlat_her67")
@@ -133,7 +140,7 @@ text = "Leaderboard"
 
 [node name="Quit" type="Button" parent="Menu/PanelContainer/VBoxContainer" unique_id=1729521862]
 layout_mode = 2
-theme_override_font_sizes/font_size = 29
+theme_override_font_sizes/font_size = 24
 theme_override_styles/normal = SubResource("StyleBoxFlat_fnnny")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_r8tgl")
 theme_override_styles/hover = SubResource("StyleBoxFlat_her67")
@@ -363,6 +370,7 @@ theme_override_styles/focus = SubResource("StyleBoxFlat_ygn46")
 text = "500"
 
 [connection signal="pressed" from="Menu/PanelContainer/VBoxContainer/Start Game" to="." method="_on_start_game_pressed"]
+[connection signal="pressed" from="Menu/PanelContainer/VBoxContainer/How to Play" to="." method="_on_how_to_play_pressed"]
 [connection signal="pressed" from="Menu/PanelContainer/VBoxContainer/Settings" to="." method="_on_settings_pressed"]
 [connection signal="pressed" from="Menu/PanelContainer/VBoxContainer/Stats" to="." method="_on_stats_pressed"]
 [connection signal="pressed" from="Menu/PanelContainer/VBoxContainer/Shop" to="." method="_on_shop_pressed"]
