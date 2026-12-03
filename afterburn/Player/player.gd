@@ -64,6 +64,8 @@ func _ready() -> void:
 	
 	# Apply the power node's signals signals
 	connect_signals()
+	_center_row_squares()
+	get_viewport().size_changed.connect(_center_row_squares)
 	_setup_surge_meter_styles()
 	
 	if power_node:
@@ -298,6 +300,13 @@ func register_dodge(dodge_type: String) -> void:
 func cancel_dodge_maneuver() -> void:
 	current_jump_dodge_count = 0
 	current_slide_dodge_count = 0
+
+## Keeps the lane position indicator centered near the bottom of the screen
+func _center_row_squares() -> void:
+	if not row_squares:
+		return
+	var viewport_size: Vector2 = get_viewport().get_visible_rect().size
+	row_squares.position = Vector2(viewport_size.x * 0.5, viewport_size.y - 28.0)
 
 ## Updates the square representing the row you are in
 func update_row_square():
