@@ -69,8 +69,9 @@ func _ready() -> void:
 	if power_node:
 		_update_power_meter_color(power_node.current_power)
 	
-	# set the invincibility indicator
-	invincible_indicator.modulate = Color(0.0, 0.0, 0.0, 0.325)
+	# Set the invincibility indicator to yellow and keep it hidden until active
+	invincible_indicator.modulate = Color(0.843, 0.733, 0.0, 0.573)
+	invincible_indicator.visible = false
 	
 	# Programmatically instantiate and attach GadgetUI node to player HUD
 	var gadget_ui_script = load("res://UI/gadget_ui.gd")
@@ -399,14 +400,9 @@ func _on_overdrive_surge_changed(is_active: bool, current_health: float, max_hea
 	power_meter.value = clampf(max_health - current_health, 0.0, max_health)
 	_apply_surge_meter_visuals()
 
-## Changes the color of the Invincibility UI
+## Shows the yellow Invincibility UI only while invincibility is active
 func _on_power_invincibility_changed(is_invincible: bool) -> void:
-	
-	# if player is invincible, make it yellow, showing it is active 
-	if is_invincible: invincible_indicator.modulate = Color(0.843, 0.733, 0.0, 0.573)
-	
-	# Otherwise, make it translucent black
-	else: invincible_indicator.modulate = Color(0.0, 0.0, 0.0, 0.325)
+	invincible_indicator.visible = is_invincible
 	
 ## Time untill respawn
 var time_left: int = 3
