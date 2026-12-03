@@ -8,9 +8,9 @@ func _init() -> void:
 	gadget_id = "magnet"
 
 
-## Applies loadout handicap: Increases passive suit power drain by 15%.
+## Applies loadout handicap: Increases passive suit power drain so full power lasts 18s (9s per rocket stack).
 func apply_loadout_nerf(power_manager: Node) -> void:
-	power_manager.passive_drain_multiplier = 1.15
+	power_manager.passive_drain_multiplier = 20.0 / 18.0
 
 
 ## Activates magnet field or refreshes active duration if already running.

@@ -51,6 +51,8 @@ class HoverboardInstance extends Node:
 		
 		if power_manager:
 			power_manager.coasting_deceleration_multiplier = 0.40
+			power_manager.coasting_crash_multiplier = 0.40
+			power_manager.overdrive_surge_damage_multiplier = 0.40
 
 
 	func _process(delta: float) -> void:
@@ -74,5 +76,7 @@ class HoverboardInstance extends Node:
 			
 		if power_manager:
 			power_manager.coasting_deceleration_multiplier = 1.0
+			power_manager.coasting_crash_multiplier = 1.0
+			power_manager.overdrive_surge_damage_multiplier = 1.0
 			
 		queue_free()

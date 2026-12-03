@@ -502,7 +502,7 @@ _data = {
 [node name="Main Character Placeholder" unique_id=1036910471 instance=ExtResource("1_27p27")]
 script = ExtResource("2_k2uew")
 
-[node name="Skeleton3D" parent="Armature" parent_id_path=PackedInt32Array(350952929) index="0" unique_id=1713522478]
+[node name="Skeleton3D" parent="Armature" parent_id_path=PackedInt32Array(1145627443) index="0" unique_id=116173622]
 bones/0/rotation = Quaternion(-1.2887437e-08, -4.2683645e-08, -0.25780466, 0.96619713)
 bones/0/scale = Vector3(1, 1, 0.9999999)
 bones/1/rotation = Quaternion(-6.528312e-09, 6.1060746e-08, -0.2414743, 0.9704073)

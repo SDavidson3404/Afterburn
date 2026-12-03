@@ -21,6 +21,11 @@ func _ready() -> void:
 	process_mode = PROCESS_MODE_ALWAYS
 	hide()
 	_ensure_name_entry_ui()
+	
+	if respawn_button:
+		respawn_button.pressed.connect(_on_respawn_pressed)
+	if menu_button:
+		menu_button.pressed.connect(_on_menu_pressed)
 
 
 ## Displays the Game Over screen, populates run stats, and prompts for a name if Top 10 is reached.
@@ -72,13 +77,13 @@ func _check_and_prompt_leaderboard() -> void:
 		name_input.editable = true
 		submit_button.disabled = false
 		submit_button.show()
-
+		
 		# Hide navigation buttons until the player submits their leaderboard name
 		if respawn_button:
 			respawn_button.hide()
 		if menu_button:
 			menu_button.hide()
-
+			
 		call_deferred("_grab_name_input_focus")
 	else:
 		name_entry_box.hide()

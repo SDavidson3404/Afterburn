@@ -43,11 +43,9 @@ var scaffolding_crash: int = 0
 var drone_crash: int = 0
 
 # Shop Related Things (persisted in SQLite)
-var coins: int = 100
+var coins: int = 0
 var last_run_coins_earned: int = 0
 var unlocked_gadgets: Array[String] = []
-
-# Starting Gadget
 var chosen_starting_gadget: String = "None"
 
 ## Maps gadget IDs to their signature hex colors.
@@ -58,6 +56,7 @@ const GADGET_COLOR_HEX: Dictionary = {
 	"hoverboard": "#ffffff",
 	"overdriven_rocket": "#ff8c00"
 }
+
 
 ## Initializes SQLite database connection, creates required tables, and loads saved store state.
 func _ready() -> void:
@@ -92,6 +91,7 @@ func create_stats_table() -> void:
 	);
 	"""
 	db.query(stats_query)
+
 
 ## Executes SQL DDL query to establish the top 10 leaderboard table schema if missing.
 func create_leaderboard_table() -> void:
@@ -370,6 +370,7 @@ func lifetime_stats() -> Dictionary:
 		return db.query_result[0]
 	return {}
 
+
 ## Awards 1 coin per 100 points scored in the completed run and persists the new balance.
 func add_coins() -> int:
 	@warning_ignore("integer_division")
@@ -379,4 +380,13 @@ func add_coins() -> int:
 		coins += earned
 		save_wallet()
 	return earned
-	
+
+
+## Resets coins, unlocked gadgets, and the chosen starting gadget without touching stats or leaderboards.
+func reset_unlocks_and_coins() -> void:
+	coins = 0
+	last_run_coins_earned = 0
+	unlocked_gadgets.clear()
+	chosen_starting_gadget = "None"
+	db.query("DELETE FROM unlocked_gadgets;")
+	save_wallet()

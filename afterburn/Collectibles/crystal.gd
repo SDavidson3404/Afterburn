@@ -1,9 +1,11 @@
 extends collectible
 
 var spawner: Node = null # The node that spawned it
+var _is_collected: bool = false
 
 # Runs on startup
-func _ready() -> void: add_to_group("Collectibles") # Enables magnet tracking
+func _ready() -> void:
+	add_to_group("Collectibles") # Enables magnet tracking
 
 ## Receives reference to the spawner upon instantiation
 func set_spawner(spawner_node: Node) -> void: spawner = spawner_node # Set the spawner variable to the argument given
@@ -19,6 +21,9 @@ func _on_body_entered(body: Node3D) -> void:
 
 # Runs the effect when picked up
 func pick_up_effect() -> void:
+	if _is_collected:
+		return
+	_is_collected = true
 	super() # Triggers parent 'collectible' visual/sound effects
 	
 	# DEBUG TEST PRINT

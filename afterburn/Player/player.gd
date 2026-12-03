@@ -14,11 +14,15 @@ signal dashing # A signal for when dashing
 @onready var power_meter: ProgressBar = $"Body/UI/Power Meter" # The meter that shows the power
 @onready var speed_label: Label = $Body/UI/SpeedLabel # The label that shows the speed
 @onready var animation_player: AnimationPlayer = $Body/AnimationPlayer # The animation player
-@onready var model: Node3D = $Body/Model
+@onready var model: Node3D = get_node_or_null("Body/Main Character Placeholder")
 @onready var afterburner: GPUParticles3D = $Body/FireParticles/GPUParticles3D
 @export var power_node: Node # The node that controls the power of the skateboard
 @export var Wall_Detection: Node3D # The script that detects when walls are hit
 @export var game_over_screen: CanvasLayer
+@export var surge_flash_dark_color: Color = Color(0.45, 0.0, 0.0, 1.0)
+@export var surge_flash_bright_color: Color = Color(1.0, 0.22, 0.18, 1.0)
+@export var surge_flash_speed: float = 6.0 # Full dark -> bright -> dark cycles per second
+@export var max_strafe_multiplier: float = 2.5 # Strafe speed multiplier when at max_speed
 
 # Constants
 const MIN_ROW_INDEX: int = -2 # The minimum row
@@ -38,6 +42,7 @@ var score: int = 0 # The current score
 var is_sliding: bool = false # A bool to show if you are currently sliding
 var is_dashing: bool = false # A bool to show if you are starting dashing
 var starting_run: bool = true # A bool to show if the run is starting
+var is_currently_dashing: bool = false
 
 # Dodge maneuver trackers
 var is_jumping_maneuver: bool = false
@@ -50,12 +55,16 @@ var gravity_multiplier: float = 1.0
 var dash_decel_multiplier: float = 1.0
 var dash_decel_rate: float = 0.0
 var _hit_blink_tween: Tween = null
+var _surge_flash_time: float = 0.0
+var _surge_fill_style: StyleBoxFlat = null
+var _surge_bg_style: StyleBoxFlat = null
 
 ## Runs when the scene is instanced or loaded in
 func _ready() -> void:
 	
 	# Apply the power node's signals signals
 	connect_signals()
+	_setup_surge_meter_styles()
 	
 	if power_node:
 		_update_power_meter_color(power_node.current_power)
@@ -75,25 +84,6 @@ func _ready() -> void:
 	
 	# Capture the mouse
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	var starting_gadget_id: String = "None"
-	match DatabaseManager.chosen_starting_gadget:
-		"Pulse Wave":
-			starting_gadget_id = "pulse_wave"
-		"Magnet":
-			starting_gadget_id = "magnet"
-		"Power Armor":
-			starting_gadget_id = "power_armor"
-		"Hoverboard":
-			starting_gadget_id = "hoverboard"
-		"Overdriven Rocket":
-			starting_gadget_id = "overdriven_rocket"
-	if not starting_gadget_id == "None":
-		var gadget_instance: GadgetBase = GadgetBase.create_by_id(starting_gadget_id)
-		if gadget_instance:
-				power_node.add_child(gadget_instance)
-				power_node.selected_gadget = gadget_instance
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	power_node.start_run()
 
 ## Runs on input of any kind
 func _input(event: InputEvent) -> void:
@@ -117,6 +107,7 @@ func _input(event: InputEvent) -> void:
 		if power_node.current_power >= power_node.dash_cost:
 			# Set dashing to true and emit the dashing signal
 			is_dashing = true
+			is_currently_dashing = true
 			dashing.emit()
 	
 	if event.is_action_pressed("Gadget"):
@@ -150,18 +141,28 @@ func move_right() -> void:
 ## Set current row location to the location of the current row1
 func update_target_row() -> void: current_row_offset = int(row_index) * 3
 
+## Scales strafe speed linearly with current_speed, from 1x at base_speed up to 2.5x at max_speed.
+func _get_current_strafe_speed() -> float:
+	if not power_node or power_node.max_speed <= power_node.base_speed:
+		return STRAFE_SPEED
+	var clamped_speed: float = clampf(current_speed, power_node.base_speed, power_node.max_speed)
+	return remap(clamped_speed, power_node.base_speed, power_node.max_speed, STRAFE_SPEED, STRAFE_SPEED * max_strafe_multiplier)
+
 ## Runs 60 times a second
 func _physics_process(delta: float) -> void:
 	if not power_node or not power_node.is_run_active:
 		return
-	
-	var material: StandardMaterial3D = afterburner.material_override
-	if power_node.current_speed == power_node.target_speed:
-		material.emission = Color(1.0, 0.0, 0.0, 1.0)
-		material.albedo_color = Color(1.0, 0.0, 0.0, 1.0)
+	if power_node.current_speed == power_node.target_speed and not is_currently_dashing:
+		afterburner.emitting = true
+		if DatabaseManager.chosen_starting_gadget == "overdriven_rocket":
+			change_afterburn_color(Color(1.0, 1.0, 1.0, 1.0))
+		else:
+			change_afterburn_color(Color(1.0, 0.0, 0.0, 1.0))
+	elif is_currently_dashing:
+		afterburner.emitting = true
+		change_afterburn_color(Color(0.0, 1.0, 1.0, 1.0))
 	else:
-		material.emission = Color(0.0, 1.0, 1.0, 1.0)
-		material.albedo_color = Color(0.0, 1.0, 1.0, 1.0)
+		afterburner.emitting = false
 	var afterburner_speed: float = remap(current_speed, 0.0, power_node.max_speed, .5, 5.0)
 	@warning_ignore("narrowing_conversion")
 	var afterburner_amount: int = remap(current_speed, 0.0, power_node.max_speed, 1, 60)
@@ -170,10 +171,19 @@ func _physics_process(delta: float) -> void:
 	
 	if model and model.has_method("play_anim") and not is_sliding:
 		model.play_anim("Idle")
-	# Set the power meter to reflect the current power
+	# Set the power meter to reflect either Overdrive Surge damage buildup or suit power
 	if power_meter:
-		power_meter.value = min(power_node.current_power, 100.0)
-		_update_power_meter_color(power_node.current_power)
+		if power_node.is_overdrive_surge:
+			_surge_flash_time += delta
+			power_meter.max_value = power_node.overdrive_surge_max_health
+			power_meter.value = clampf(power_node.overdrive_surge_max_health - power_node.overdrive_surge_health, 0.0, power_node.overdrive_surge_max_health)
+			_apply_surge_meter_visuals()
+		else:
+			_surge_flash_time = 0.0
+			_clear_surge_meter_visuals()
+			power_meter.max_value = power_node.max_power
+			power_meter.value = minf(power_node.current_power, power_node.max_power)
+			_update_power_meter_color(power_node.current_power)
 	
 	# Update text to reflect current speed and score
 	speed_label.text = ("SPEED(MPS): " + "%.1f" % current_speed)
@@ -206,11 +216,11 @@ func _physics_process(delta: float) -> void:
 		
 		# Only use dash_decel_rate when actively decelerating from a dash
 		if dash_decel_rate > 0.0 and body.velocity.z < target_vel_z:
-			
 			body.velocity.z = move_toward(body.velocity.z, target_vel_z, dash_decel_rate * delta)
 			if is_equal_approx(body.velocity.z, target_vel_z) or body.velocity.z >= target_vel_z:
 				dash_decel_rate = 0.0
 		else:
+			is_currently_dashing = false
 			dash_decel_rate = 0.0
 			body.velocity.z = move_toward(body.velocity.z, target_vel_z, 50.0 * delta)
 	
@@ -218,7 +228,7 @@ func _physics_process(delta: float) -> void:
 	current_speed = -body.velocity.z
 	
 	# move position of player to the current row and bring rows with body
-	body.global_position.x = move_toward(body.global_position.x, current_row_offset, STRAFE_SPEED * delta)
+	body.global_position.x = move_toward(body.global_position.x, current_row_offset, _get_current_strafe_speed() * delta)
 	
 	# Runs if space is pressed and you are on the floor
 	if Input.is_action_just_pressed("Space") and body.is_on_floor():
@@ -246,8 +256,29 @@ func _physics_process(delta: float) -> void:
 		# If player is not on floor, apply gravity
 		body.velocity.y -= (GRAVITY * gravity_multiplier) * delta
 	
-	# Move the body according to the set velocities
+	# Move the body according to the set velocities and sweep for high-speed pickups
+	var prev_body_pos: Vector3 = body.global_position
 	body.move_and_slide()
+	_check_swept_collectible_pickups(prev_body_pos, body.global_position)
+
+## Sweeps the player's path between physics ticks so high speeds cannot tunnel past collectibles.
+func _check_swept_collectible_pickups(prev_pos: Vector3, curr_pos: Vector3) -> void:
+	const PICKUP_XZ_RADIUS: float = 1.3 # Collectible radius (0.8) + Player capsule radius (0.5)
+	var pickup_y_half_height: float = 2.0 if is_sliding else 2.6 # Collectible half-height (1.6) + Player half-height
+
+	for item in get_tree().get_nodes_in_group("Collectibles"):
+		if not is_instance_valid(item) or item.is_queued_for_deletion() or not (item is Node3D):
+			continue
+
+		var item_pos: Vector3 = item.global_position
+		var closest: Vector3 = Geometry3D.get_closest_point_to_segment(item_pos, prev_pos, curr_pos)
+
+		var xz_dist: float = Vector2(closest.x - item_pos.x, closest.z - item_pos.z).length()
+		var y_dist: float = absf(closest.y - item_pos.y)
+
+		if xz_dist <= PICKUP_XZ_RADIUS and y_dist <= pickup_y_half_height:
+			if item.has_method("_on_body_entered"):
+				item._on_body_entered(body)
 
 ## Registers a dodge maneuver and awards compounding points (100, 200, 300...) per obstacle in current jump or slide.
 func register_dodge(dodge_type: String) -> void:
@@ -290,9 +321,12 @@ func connect_signals():
 	power_node.game_over_triggered.connect(lose)
 	Wall_Detection.Wall_Hit.connect(hit)
 	animation_player.animation_finished.connect(_on_animation_finished)
+	power_node.overdrive_surge_changed.connect(_on_overdrive_surge_changed)
 
 ## Updates the power meter color when suit power changes
 func _on_power_changed(current_power: float, _max_power: float) -> void:
+	if power_node and power_node.is_overdrive_surge:
+		return
 	_update_power_meter_color(current_power)
 
 ## Sets the power meter to red below dash_cost (25) and reverts to normal at 25 or above
@@ -303,6 +337,67 @@ func _update_power_meter_color(current_power: float) -> void:
 		power_meter.modulate = POWER_METER_LOW_COLOR
 	else:
 		power_meter.modulate = POWER_METER_NORMAL_COLOR
+
+## Builds opaque, glowing StyleBoxFlat overrides used only while Overdrive Surge is active
+func _setup_surge_meter_styles() -> void:
+	_surge_bg_style = StyleBoxFlat.new()
+	_surge_bg_style.bg_color = Color(0.08, 0.0, 0.0, 0.85)
+	_surge_bg_style.border_width_left = 2
+	_surge_bg_style.border_width_top = 2
+	_surge_bg_style.border_width_right = 2
+	_surge_bg_style.border_width_bottom = 2
+	_surge_bg_style.set_corner_radius_all(4)
+	_surge_bg_style.shadow_size = 10
+
+	_surge_fill_style = StyleBoxFlat.new()
+	_surge_fill_style.set_corner_radius_all(4)
+	_surge_fill_style.shadow_size = 14
+
+## Applies the high-intensity flashing red fill, border, and glow during Overdrive Surge
+func _apply_surge_meter_visuals() -> void:
+	if not power_meter or not _surge_fill_style or not _surge_bg_style:
+		return
+
+	if not power_meter.has_theme_stylebox_override("fill"):
+		power_meter.add_theme_stylebox_override("fill", _surge_fill_style)
+	if not power_meter.has_theme_stylebox_override("background"):
+		power_meter.add_theme_stylebox_override("background", _surge_bg_style)
+
+	power_meter.modulate = POWER_METER_NORMAL_COLOR
+	var flash_t: float = (cos(_surge_flash_time * surge_flash_speed * TAU) + 1.0) * 0.5
+	var active_color: Color = surge_flash_dark_color.lerp(surge_flash_bright_color, flash_t)
+
+	_surge_fill_style.bg_color = active_color
+	_surge_fill_style.shadow_color = Color(1.0, 0.05, 0.05, lerpf(0.2, 0.95, flash_t))
+	_surge_bg_style.border_color = active_color
+	_surge_bg_style.shadow_color = Color(1.0, 0.0, 0.0, lerpf(0.1, 0.6, flash_t))
+
+## Restores the ProgressBar's normal theme styling when leaving Overdrive Surge
+func _clear_surge_meter_visuals() -> void:
+	if not power_meter:
+		return
+	if power_meter.has_theme_stylebox_override("fill"):
+		power_meter.remove_theme_stylebox_override("fill")
+	if power_meter.has_theme_stylebox_override("background"):
+		power_meter.remove_theme_stylebox_override("background")
+
+## Updates the single Power Meter bar when entering, taking damage in, or exiting Overdrive Surge
+func _on_overdrive_surge_changed(is_active: bool, current_health: float, max_health: float) -> void:
+	if not power_meter:
+		return
+
+	if not is_active:
+		_surge_flash_time = 0.0
+		_clear_surge_meter_visuals()
+		power_meter.max_value = power_node.max_power if power_node else 100.0
+		if power_node:
+			power_meter.value = minf(power_node.current_power, power_meter.max_value)
+			_update_power_meter_color(power_node.current_power)
+		return
+
+	power_meter.max_value = max_health
+	power_meter.value = clampf(max_health - current_health, 0.0, max_health)
+	_apply_surge_meter_visuals()
 
 ## Changes the color of the Invincibility UI
 func _on_power_invincibility_changed(is_invincible: bool) -> void:
@@ -333,7 +428,6 @@ func lose() -> void:
 func slide() -> void:
 	if model and "animation_player" in model and model.animation_player:
 		model.animation_player.stop()
-		body.visible = true
 		
 	# Emit the sliding signal and set that the player is sliding
 	sliding.emit()
@@ -386,3 +480,8 @@ func _play_hit_blink() -> void:
 	_hit_blink_tween.tween_callback(func(): body.visible = false)
 	_hit_blink_tween.tween_interval(0.177)
 	_hit_blink_tween.tween_callback(func(): body.visible = true)
+
+func change_afterburn_color(color: Color) -> void:
+	var material: StandardMaterial3D = afterburner.material_override
+	material.emission = color
+	material.albedo_color = color
