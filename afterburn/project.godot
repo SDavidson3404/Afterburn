@@ -29,6 +29,22 @@ window/stretch/aspect="expand"
 
 enabled=PackedStringArray("res://addons/godot-sqlite/plugin.cfg")
 
+[file_customization]
+
+folder_colors={
+"res://Collectibles/": "orange",
+"res://Core Files/": "yellow",
+"res://Gadgets/": "green",
+"res://Menus/": "teal",
+"res://Models/": "blue",
+"res://Obstacles/": "purple",
+"res://Player/": "blue",
+"res://Spawners/": "teal",
+"res://Streets/": "green",
+"res://UI/": "yellow",
+"res://addons/": "red"
+}
+
 [input]
 
 D={

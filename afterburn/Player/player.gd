@@ -42,6 +42,7 @@ var score: int = 0 # The current score
 var is_sliding: bool = false # A bool to show if you are currently sliding
 var is_dashing: bool = false # A bool to show if you are starting dashing
 var starting_run: bool = true # A bool to show if the run is starting
+var is_currently_dashing: bool = false
 
 # Dodge maneuver trackers
 var is_jumping_maneuver: bool = false
@@ -106,6 +107,7 @@ func _input(event: InputEvent) -> void:
 		if power_node.current_power >= power_node.dash_cost:
 			# Set dashing to true and emit the dashing signal
 			is_dashing = true
+			is_currently_dashing = true
 			dashing.emit()
 	
 	if event.is_action_pressed("Gadget"):
@@ -150,14 +152,17 @@ func _get_current_strafe_speed() -> float:
 func _physics_process(delta: float) -> void:
 	if not power_node or not power_node.is_run_active:
 		return
-	
-	var material: StandardMaterial3D = afterburner.material_override
-	if power_node.current_speed == power_node.target_speed:
-		material.emission = Color(1.0, 0.0, 0.0, 1.0)
-		material.albedo_color = Color(1.0, 0.0, 0.0, 1.0)
+	if power_node.current_speed == power_node.target_speed and not is_currently_dashing:
+		afterburner.emitting = true
+		if DatabaseManager.chosen_starting_gadget == "overdriven_rocket":
+			change_afterburn_color(Color(1.0, 1.0, 1.0, 1.0))
+		else:
+			change_afterburn_color(Color(1.0, 0.0, 0.0, 1.0))
+	elif is_currently_dashing:
+		afterburner.emitting = true
+		change_afterburn_color(Color(0.0, 1.0, 1.0, 1.0))
 	else:
-		material.emission = Color(0.0, 1.0, 1.0, 1.0)
-		material.albedo_color = Color(0.0, 1.0, 1.0, 1.0)
+		afterburner.emitting = false
 	var afterburner_speed: float = remap(current_speed, 0.0, power_node.max_speed, .5, 5.0)
 	@warning_ignore("narrowing_conversion")
 	var afterburner_amount: int = remap(current_speed, 0.0, power_node.max_speed, 1, 60)
@@ -215,6 +220,7 @@ func _physics_process(delta: float) -> void:
 			if is_equal_approx(body.velocity.z, target_vel_z) or body.velocity.z >= target_vel_z:
 				dash_decel_rate = 0.0
 		else:
+			is_currently_dashing = false
 			dash_decel_rate = 0.0
 			body.velocity.z = move_toward(body.velocity.z, target_vel_z, 50.0 * delta)
 	
@@ -474,3 +480,8 @@ func _play_hit_blink() -> void:
 	_hit_blink_tween.tween_callback(func(): body.visible = false)
 	_hit_blink_tween.tween_interval(0.177)
 	_hit_blink_tween.tween_callback(func(): body.visible = true)
+
+func change_afterburn_color(color: Color) -> void:
+	var material: StandardMaterial3D = afterburner.material_override
+	material.emission = color
+	material.albedo_color = color

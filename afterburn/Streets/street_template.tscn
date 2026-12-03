@@ -1,12 +1,10 @@
 [gd_scene format=3 uid="uid://bfyf2n3db7drf"]
 
 [ext_resource type="Script" uid="uid://dsscn46nl6yb6" path="res://Streets/street.gd" id="1_mlvgy"]
-[ext_resource type="PackedScene" uid="uid://bd3uscgslrm1d" path="res://Models/Buildings.blend" id="2_tp3hc"]
+[ext_resource type="PackedScene" uid="uid://cgotddx0tfuk5" path="res://Streets/Building.tscn" id="2_tp3hc"]
+[ext_resource type="PackedScene" uid="uid://dsw1cl4rhbwx0" path="res://Models/Road.blend" id="3_o78y8"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_i0fns"]
-size = Vector3(19, 1, 300)
-
-[sub_resource type="BoxMesh" id="BoxMesh_mlvgy"]
 size = Vector3(19, 1, 300)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_mlvgy"]
@@ -25,10 +23,6 @@ starting_street_node = null
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=805161773]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -150)
 shape = SubResource("BoxShape3D_i0fns")
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1200330379]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -150)
-mesh = SubResource("BoxMesh_mlvgy")
 
 [node name="CollisionShape3D2" type="CollisionShape3D" parent="." unique_id=401170717]
 transform = Transform3D(1, 0, 0, 0, 0, -1.0000001, 0, 1.0000001, 0, 15.293396, 35, -22.5)
@@ -71,98 +65,15 @@ shape = SubResource("BoxShape3D_l8h54")
 transform = Transform3D(-1, 8.7422784e-08, 0, 0, 0, -1.0000001, -8.742278e-08, -1.0000001, 0, 12.502174, 26.999998, -292.5)
 shape = SubResource("BoxShape3D_l8h54")
 
-[node name="Buildings" parent="." unique_id=210187494 instance=ExtResource("2_tp3hc")]
-transform = Transform3D(-3.278354e-07, 0, 7.5, 0, 7.5, 0, -7.5, 0, -3.278354e-07, 31.663574, 88.53524, -22.58487)
-
-[node name="Buildings2" parent="." unique_id=615657707 instance=ExtResource("2_tp3hc")]
-transform = Transform3D(8.9436604e-08, 0, -7.5, 0, 7.5, 0, 7.5, 0, 8.9436604e-08, -31.736319, 88.53524, -22.58487)
-
-[node name="Buildings3" parent="." unique_id=1371602449 instance=ExtResource("2_tp3hc")]
-transform = Transform3D(-1.09278474e-07, 0, 2.5, 0, 2.5, 0, -2.5, 0, -1.09278474e-07, 16.832956, 30.80246, -292.49292)
-
-[node name="Buildings4" parent="." unique_id=1125463735 instance=ExtResource("2_tp3hc")]
-transform = Transform3D(2.9812202e-08, 0, -2.5, 0, 2.5, 0, 2.5, 0, 2.9812202e-08, -16.79974, 30.80246, -292.49292)
-
 [node name="Node3D" type="Node3D" parent="." unique_id=385083710]
 
-[node name="SpotLight3D" type="SpotLight3D" parent="Node3D" unique_id=1644697524]
-transform = Transform3D(-4.371139e-08, -8.742278e-08, -1, 0, -1, 8.742278e-08, -1, 3.821371e-15, 4.371139e-08, -9.040457, 4.3839397, -6.575387)
-light_color = Color(0.7019608, 1, 1, 1)
-light_energy = 4.0
-light_indirect_energy = 4.0
-spot_range = 90.15573
-spot_angle = 37.722065
+[node name="Building" parent="." unique_id=2035400559 instance=ExtResource("2_tp3hc")]
+transform = Transform3D(-6.338151e-08, 0, -1.45, 0, 1.45, 0, 1.45, 0, -6.338151e-08, 9.717731, 0.41379547, -22.297365)
 
-[node name="SpotLight3D2" type="SpotLight3D" parent="Node3D" unique_id=485780630]
-transform = Transform3D(-4.371139e-08, -8.742278e-08, -1, 0, -1, 8.742278e-08, -1, 3.821371e-15, 4.371139e-08, -9.040457, 4.3839397, -35.93784)
-light_color = Color(0.7019608, 1, 1, 1)
-light_energy = 4.0
-light_indirect_energy = 4.0
-spot_range = 90.15573
-spot_angle = 37.722065
+[node name="Building2" parent="." unique_id=210741212 instance=ExtResource("2_tp3hc")]
+transform = Transform3D(1.9014453e-07, 0, 1.4499999, 0, 1.4499999, 0, -1.4499999, 0, 1.9014453e-07, -8.649376, 0.41379547, -22.16513)
 
-[node name="SpotLight3D3" type="SpotLight3D" parent="Node3D" unique_id=250717826]
-transform = Transform3D(-3.090862e-08, -0.7071068, -0.7071067, 3.090862e-08, -0.7071067, 0.7071068, -1, 3.821371e-15, 4.371139e-08, -9.040457, 24.656782, -35.93784)
-light_color = Color(0.7019608, 1, 1, 1)
-light_energy = 4.0
-light_indirect_energy = 4.0
-spot_range = 90.15573
-spot_angle = 37.722065
-
-[node name="SpotLight3D4" type="SpotLight3D" parent="Node3D" unique_id=1575747404]
-transform = Transform3D(-3.090862e-08, -0.7071068, -0.7071067, 3.090862e-08, -0.7071067, 0.7071068, -1, 3.5527137e-15, 4.371139e-08, -9.040457, 24.656782, -21.704742)
-light_color = Color(0.7019608, 1, 1, 1)
-light_energy = 4.0
-light_indirect_energy = 4.0
-spot_range = 90.15573
-spot_angle = 37.722065
-
-[node name="SpotLight3D5" type="SpotLight3D" parent="Node3D" unique_id=99435684]
-transform = Transform3D(-3.090862e-08, -0.7071068, -0.7071067, 3.090862e-08, -0.7071067, 0.7071068, -1, 3.5527137e-15, 4.371139e-08, -9.040457, 24.656782, -7.6612663)
-light_color = Color(0.7019608, 1, 1, 1)
-light_energy = 4.0
-light_indirect_energy = 4.0
-spot_range = 90.15573
-spot_angle = 37.722065
-
-[node name="SpotLight3D6" type="SpotLight3D" parent="Node3D" unique_id=1820690722]
-transform = Transform3D(-4.371139e-08, 8.742278e-08, 1, 0, -1, 8.742278e-08, 1, 3.821371e-15, 4.371139e-08, 8.5777025, 4.3839397, -36.551445)
-light_color = Color(0.7019608, 1, 1, 1)
-light_energy = 4.0
-light_indirect_energy = 4.0
-spot_range = 90.15573
-spot_angle = 37.722065
-
-[node name="SpotLight3D7" type="SpotLight3D" parent="Node3D" unique_id=958688958]
-transform = Transform3D(-4.371139e-08, 8.742278e-08, 1, 0, -1, 8.742278e-08, 1, 3.821371e-15, 4.371139e-08, 8.577701, 4.3839397, -7.1889915)
-light_color = Color(0.7019608, 1, 1, 1)
-light_energy = 4.0
-light_indirect_energy = 4.0
-spot_range = 90.15573
-spot_angle = 37.722065
-
-[node name="SpotLight3D8" type="SpotLight3D" parent="Node3D" unique_id=1524887178]
-transform = Transform3D(-5.6514157e-08, 0.7071068, 0.7071067, 3.0908623e-08, -0.7071067, 0.7071068, 1, 6.181724e-08, 1.810584e-08, 8.577701, 24.656782, -7.1889915)
-light_color = Color(0.7019608, 1, 1, 1)
-light_energy = 4.0
-light_indirect_energy = 4.0
-spot_range = 90.15573
-spot_angle = 37.722065
-
-[node name="SpotLight3D9" type="SpotLight3D" parent="Node3D" unique_id=61885308]
-transform = Transform3D(-5.6514157e-08, 0.7071068, 0.7071067, 3.0908623e-08, -0.7071067, 0.7071068, 1, 6.181724e-08, 1.810584e-08, 8.577702, 24.656782, -21.422089)
-light_color = Color(0.7019608, 1, 1, 1)
-light_energy = 4.0
-light_indirect_energy = 4.0
-spot_range = 90.15573
-spot_angle = 37.722065
-
-[node name="SpotLight3D10" type="SpotLight3D" parent="Node3D" unique_id=1000728382]
-transform = Transform3D(-5.6514157e-08, 0.7071068, 0.7071067, 3.0908623e-08, -0.7071067, 0.7071068, 1, 6.181724e-08, 1.810584e-08, 8.5777025, 24.656782, -35.465565)
-light_color = Color(0.7019608, 1, 1, 1)
-light_energy = 4.0
-light_indirect_energy = 4.0
-spot_range = 90.15573
-spot_angle = 37.722065
+[node name="Road" parent="." unique_id=89867288 instance=ExtResource("3_o78y8")]
+transform = Transform3D(-2.1855694e-08, 0, 0.5, 0, 0.5, 0, -0.5, 0, -2.1855694e-08, 0, 0, -150)
 
 [connection signal="body_entered" from="Area3D" to="." method="_on_area_3d_body_entered"]
