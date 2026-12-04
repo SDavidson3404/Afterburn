@@ -19,6 +19,8 @@ signal dashing # A signal for when dashing
 @export var power_node: Node # The node that controls the power of the skateboard
 @export var Wall_Detection: Node3D # The script that detects when walls are hit
 @export var game_over_screen: CanvasLayer
+@export var power_meter_normal_color: Color = Color(0.95, 0.98, 1.0, 1.0)
+@export var power_meter_low_color: Color = Color(1.0, 0.2, 0.2, 1.0)
 @export var surge_flash_dark_color: Color = Color(0.45, 0.0, 0.0, 1.0)
 @export var surge_flash_bright_color: Color = Color(1.0, 0.22, 0.18, 1.0)
 @export var surge_flash_speed: float = 6.0 # Full dark -> bright -> dark cycles per second
@@ -32,7 +34,6 @@ const GRAVITY: float = 12.0 # The strength of gravity
 const STRAFE_SPEED: float = 15.0  # The speed of strafing
 const dash_multiplier: float = 2.0 # The multiplier to the speed when dashing
 const POWER_METER_NORMAL_COLOR: Color = Color(1.0, 1.0, 1.0, 1.0)
-const POWER_METER_LOW_COLOR: Color = Color(1.0, 0.0, 0.0, 1.0)
 
 # Regular variables
 var current_speed: float = 15.0 # The speed of movement
@@ -55,6 +56,8 @@ var gravity_multiplier: float = 1.0
 var dash_decel_multiplier: float = 1.0
 var dash_decel_rate: float = 0.0
 var _hit_blink_tween: Tween = null
+var _normal_fill_style: StyleBoxFlat = null
+var _normal_bg_style: StyleBoxFlat = null
 var _surge_flash_time: float = 0.0
 var _surge_fill_style: StyleBoxFlat = null
 var _surge_bg_style: StyleBoxFlat = null
@@ -339,17 +342,36 @@ func _on_power_changed(current_power: float, _max_power: float) -> void:
 		return
 	_update_power_meter_color(current_power)
 
-## Sets the power meter to red below dash_cost (25) and reverts to normal at 25 or above
+## Keeps the outline white until power is fully depleted (0), while turning the fill red below dash_cost (25)
 func _update_power_meter_color(current_power: float) -> void:
-	if not power_meter or not power_node:
+	if not power_meter or not power_node or not _normal_fill_style or not _normal_bg_style:
 		return
-	if current_power < power_node.dash_cost:
-		power_meter.modulate = POWER_METER_LOW_COLOR
-	else:
-		power_meter.modulate = POWER_METER_NORMAL_COLOR
+	power_meter.modulate = POWER_METER_NORMAL_COLOR
+	var is_depleted: bool = current_power <= 0.0
+	var fill_color: Color = power_meter_low_color if current_power < power_node.dash_cost else power_meter_normal_color
+	var outline_color: Color = power_meter_low_color if is_depleted else power_meter_normal_color
 
-## Builds opaque, glowing StyleBoxFlat overrides used only while Overdrive Surge is active
+	_normal_fill_style.bg_color = fill_color
+	_normal_fill_style.shadow_color = Color(fill_color.r, fill_color.g, fill_color.b, 0.0 if is_depleted else 0.35)
+	_normal_bg_style.border_color = Color(outline_color.r, outline_color.g, outline_color.b, 0.90)
+
+## Builds opaque, glowing StyleBoxFlat overrides for both normal power and Overdrive Surge
 func _setup_surge_meter_styles() -> void:
+	_normal_bg_style = StyleBoxFlat.new()
+	_normal_bg_style.bg_color = Color(0.06, 0.08, 0.10, 0.85)
+	_normal_bg_style.border_width_left = 2
+	_normal_bg_style.border_width_top = 2
+	_normal_bg_style.border_width_right = 2
+	_normal_bg_style.border_width_bottom = 2
+	_normal_bg_style.border_color = Color(power_meter_normal_color.r, power_meter_normal_color.g, power_meter_normal_color.b, 0.90)
+	_normal_bg_style.set_corner_radius_all(4)
+
+	_normal_fill_style = StyleBoxFlat.new()
+	_normal_fill_style.bg_color = power_meter_normal_color
+	_normal_fill_style.set_corner_radius_all(4)
+	_normal_fill_style.shadow_size = 5
+	_normal_fill_style.shadow_color = Color(power_meter_normal_color.r, power_meter_normal_color.g, power_meter_normal_color.b, 0.35)
+
 	_surge_bg_style = StyleBoxFlat.new()
 	_surge_bg_style.bg_color = Color(0.08, 0.0, 0.0, 0.85)
 	_surge_bg_style.border_width_left = 2
@@ -363,14 +385,16 @@ func _setup_surge_meter_styles() -> void:
 	_surge_fill_style.set_corner_radius_all(4)
 	_surge_fill_style.shadow_size = 14
 
+	_clear_surge_meter_visuals()
+
 ## Applies the high-intensity flashing red fill, border, and glow during Overdrive Surge
 func _apply_surge_meter_visuals() -> void:
 	if not power_meter or not _surge_fill_style or not _surge_bg_style:
 		return
 
-	if not power_meter.has_theme_stylebox_override("fill"):
+	if power_meter.get_theme_stylebox("fill") != _surge_fill_style:
 		power_meter.add_theme_stylebox_override("fill", _surge_fill_style)
-	if not power_meter.has_theme_stylebox_override("background"):
+	if power_meter.get_theme_stylebox("background") != _surge_bg_style:
 		power_meter.add_theme_stylebox_override("background", _surge_bg_style)
 
 	power_meter.modulate = POWER_METER_NORMAL_COLOR
@@ -382,14 +406,14 @@ func _apply_surge_meter_visuals() -> void:
 	_surge_bg_style.border_color = active_color
 	_surge_bg_style.shadow_color = Color(1.0, 0.0, 0.0, lerpf(0.1, 0.6, flash_t))
 
-## Restores the ProgressBar's normal theme styling when leaving Overdrive Surge
+## Restores the bright normal Power Meter styling when not in Overdrive Surge
 func _clear_surge_meter_visuals() -> void:
-	if not power_meter:
+	if not power_meter or not _normal_fill_style or not _normal_bg_style:
 		return
-	if power_meter.has_theme_stylebox_override("fill"):
-		power_meter.remove_theme_stylebox_override("fill")
-	if power_meter.has_theme_stylebox_override("background"):
-		power_meter.remove_theme_stylebox_override("background")
+	if power_meter.get_theme_stylebox("fill") != _normal_fill_style:
+		power_meter.add_theme_stylebox_override("fill", _normal_fill_style)
+	if power_meter.get_theme_stylebox("background") != _normal_bg_style:
+		power_meter.add_theme_stylebox_override("background", _normal_bg_style)
 
 ## Updates the single Power Meter bar when entering, taking damage in, or exiting Overdrive Surge
 func _on_overdrive_surge_changed(is_active: bool, current_health: float, max_health: float) -> void:
