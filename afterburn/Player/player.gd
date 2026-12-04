@@ -154,15 +154,18 @@ func _physics_process(delta: float) -> void:
 		return
 	if power_node.current_speed == power_node.target_speed and not is_currently_dashing:
 		afterburner.emitting = true
-		if DatabaseManager.chosen_starting_gadget == "overdriven_rocket":
-			change_afterburn_color(Color(1.0, 1.0, 1.0, 1.0))
-		else:
-			change_afterburn_color(Color(1.0, 0.0, 0.0, 1.0))
+		change_afterburn_color(Color(1.0, 0.0, 0.0, 1.0))
 	elif is_currently_dashing:
 		afterburner.emitting = true
 		change_afterburn_color(Color(0.0, 1.0, 1.0, 1.0))
 	else:
-		afterburner.emitting = false
+		if DatabaseManager.chosen_starting_gadget == "overdriven_rocket":
+			change_afterburn_color(Color(1.0, 1.0, 1.0, 1.0))
+		elif power_node.is_coasting:
+			afterburner.emitting = false
+		else:
+			afterburner.emitting = true
+			change_afterburn_color(Color(0.0, 1.0, 1.0, 1.0))
 	var afterburner_speed: float = remap(current_speed, 0.0, power_node.max_speed, .5, 5.0)
 	@warning_ignore("narrowing_conversion")
 	var afterburner_amount: int = remap(current_speed, 0.0, power_node.max_speed, 1, 60)
