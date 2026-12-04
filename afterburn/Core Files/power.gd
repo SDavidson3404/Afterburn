@@ -91,6 +91,9 @@ var is_run_active: bool = false
 var is_coasting: bool = false
 var is_invincible: bool = false
 var invincibility_timer: float = 0.0
+const INVINCIBILITY_END_SPEED_RATIO: float = 0.80
+var invincibility_max_duration: float = 3.0
+var invincibility_start_ratio: float = 0.0
 var speed_recovery_timer: float = 0.0
 
 
@@ -129,6 +132,7 @@ func start_run() -> void:
 	is_coasting = false
 	is_invincible = false
 	invincibility_timer = 0.0
+	invincibility_start_ratio = 0.0
 	speed_recovery_timer = 0.0
 	
 	# Apply loadout handicaps and initialize cooldown state if a gadget is equipped
@@ -159,7 +163,7 @@ func _process(delta: float) -> void:
 	# Process invincibility expiration and speed catch-up logic
 	if is_invincible:
 		var speed_ratio: float = current_speed / target_speed if target_speed > 0.0 else 1.0
-		if speed_ratio >= 0.80:
+		if speed_ratio >= INVINCIBILITY_END_SPEED_RATIO:
 			_set_invincible(false)
 		else:
 			invincibility_timer -= delta
@@ -259,7 +263,7 @@ func collect_crystal() -> void:
 	# Grant catch-up invincibility if collecting a crystal while running below target speed
 	var speed_ratio: float = current_speed / target_speed if target_speed > 0.0 else 1.0
 	if current_speed < target_speed:
-		if not has_overdriven_rocket and speed_ratio < 0.80:
+		if not has_overdriven_rocket and speed_ratio < INVINCIBILITY_END_SPEED_RATIO:
 			_set_invincible(true, crystal_invincibility_duration)
 		else:
 			_set_invincible(false)
@@ -304,7 +308,23 @@ func _is_selected_gadget_active() -> bool:
 func _set_invincible(enabled: bool, duration: float = 0.0) -> void:
 	is_invincible = enabled
 	invincibility_timer = duration if enabled else 0.0
+	if enabled:
+		invincibility_max_duration = maxf(0.001, duration)
+		invincibility_start_ratio = current_speed / target_speed if target_speed > 0.0 else 0.0
+	else:
+		invincibility_start_ratio = 0.0
 	invincibility_changed.emit(enabled)
+
+
+## Returns remaining invincibility progress (1.0 -> 0.0) synced to the 80% target speed cutoff and timer cap.
+func get_invincibility_remaining_ratio() -> float:
+	if not is_invincible:
+		return 0.0
+	var speed_ratio: float = current_speed / target_speed if target_speed > 0.0 else 1.0
+	var speed_span: float = maxf(0.001, INVINCIBILITY_END_SPEED_RATIO - invincibility_start_ratio)
+	var speed_remaining: float = clampf((INVINCIBILITY_END_SPEED_RATIO - speed_ratio) / speed_span, 0.0, 1.0)
+	var timer_remaining: float = clampf(invincibility_timer / maxf(0.001, invincibility_max_duration), 0.0, 1.0)
+	return minf(speed_remaining, timer_remaining)
 
 
 ## Handles zero-power fuel exhaustion, triggering either Overdrive Surge or standard coasting.

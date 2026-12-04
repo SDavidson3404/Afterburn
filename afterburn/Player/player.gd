@@ -433,9 +433,9 @@ func _on_overdrive_surge_changed(is_active: bool, current_health: float, max_hea
 	power_meter.value = clampf(max_health - current_health, 0.0, max_health)
 	_apply_surge_meter_visuals()
 
-## Shows the yellow Invincibility UI only while invincibility is active
-func _on_power_invincibility_changed(is_invincible: bool) -> void:
-	invincible_indicator.visible = is_invincible
+## Kept hidden because GadgetUI renders the yellow invincibility pie timer at this indicator's position
+func _on_power_invincibility_changed(_is_invincible: bool) -> void:
+	invincible_indicator.visible = false
 	
 ## Time untill respawn
 var time_left: int = 3

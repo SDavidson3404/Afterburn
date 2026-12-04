@@ -25,6 +25,7 @@ const DIVIDER_COLOR: Color = Color(0.08, 0.01, 0.08, 0.95)
 
 ## Color mapping table defining signature HUD colors for each gadget type.
 const GADGET_COLORS: Dictionary = {
+	"invincibility": Color(0.843, 0.733, 0.00, 0.90),
 	"power_armor": Color(0.20, 0.95, 0.35, 0.90),
 	"hoverboard": Color(1.00, 1.00, 1.00, 0.90),
 	"magnet": Color(0.95, 0.25, 0.25, 0.90),
@@ -88,7 +89,17 @@ func _update_circle_stack() -> void:
 	var active_magnet = player.get_node_or_null("MagnetInstance")
 	var active_armor = player.get_node_or_null("PowerArmorInstance")
 
-	# 1. Primary equipped loadout gadget indicator (Right side HUD)
+	# 1. Active Invincibility pie timer (Top-right HUD, centered on Invincible indicator anchor)
+	if power_node.get("is_invincible"):
+		var inv_ratio: float = power_node.get_invincibility_remaining_ratio() if power_node.has_method("get_invincibility_remaining_ratio") else 1.0
+		if inv_ratio > 0.001:
+			var inv_circle := _create_circle_data("invincibility")
+			inv_circle.fill_ratio = inv_ratio
+			inv_circle.draw_pos = Vector2(0, -vertical_offset)
+			inv_circle.circle_radius = radius
+			active_circles.append(inv_circle)
+
+	# 2. Primary equipped loadout gadget indicator (Right side HUD)
 	if gadget and equipped_id != "base_gadget":
 		var primary_circle := CircleData.new()
 		primary_circle.color = GADGET_COLORS.get(equipped_id, DEFAULT_FILL)
@@ -118,7 +129,7 @@ func _update_circle_stack() -> void:
 
 		active_circles.append(primary_circle)
 
-	# 2. Secondary indicators for temporary pickup effects (Right side HUD)
+	# 3. Secondary indicators for temporary pickup effects (Right side HUD)
 	var right_index: int = 1
 	if active_hover and equipped_id != "hoverboard":
 		_add_right_circle("hoverboard", active_hover.duration / active_hover.max_duration, right_index)
@@ -135,7 +146,7 @@ func _update_circle_stack() -> void:
 		active_circles.append(c)
 		right_index += 1
 
-	# 3. Draining & queued Overdriven Rocket circles (Stacked bottom-to-top beside the vertical Power Meter)
+	# 4. Draining & queued Overdriven Rocket circles (Stacked bottom-to-top beside the vertical Power Meter)
 	if is_overcharged_state and "overdrive_rocket_timers" in power_node:
 		var rocket_timers: Array = power_node.overdrive_rocket_timers
 		var count: int = rocket_timers.size()
