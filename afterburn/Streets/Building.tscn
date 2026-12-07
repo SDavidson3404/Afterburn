@@ -38,7 +38,7 @@ transform = Transform3D(-5.15, 0, -4.502273e-07, 0, 5.15, 0, 4.502273e-07, 0, -5
 
 [node name="SpotLight3D" type="SpotLight3D" parent="Spotlight" unique_id=1624407384]
 transform = Transform3D(1, 0, 0, 0, -1, 8.742278e-08, 0, -8.742278e-08, -1, -9.040457, 4.3839397, -0.28924882)
-light_color = Color(0.7019608, 1, 1, 1)
+light_color = Color(0.8713839, 0.43590805, 1.92523e-07, 1)
 light_energy = 4.0
 light_indirect_energy = 4.0
 spot_range = 90.15573
@@ -46,7 +46,7 @@ spot_angle = 37.722065
 
 [node name="SpotLight3D2" type="SpotLight3D" parent="Spotlight" unique_id=878047377]
 transform = Transform3D(1, 0, 0, 0, -1, 8.742278e-08, 0, -8.742278e-08, -1, 9.499962, 4.3839397, -0.28924882)
-light_color = Color(0.7019608, 1, 1, 1)
+light_color = Color(0, 0.7797891, 0.7870953, 1)
 light_energy = 4.0
 light_indirect_energy = 4.0
 spot_range = 85.085884
@@ -54,7 +54,7 @@ spot_angle = 37.722065
 
 [node name="SpotLight3D3" type="SpotLight3D" parent="Spotlight" unique_id=1377677504]
 transform = Transform3D(1, 0, 0, 0, -0.76341885, 0.6459037, 0, -0.6459037, -0.76341885, -9.040457, 19.644428, -0.28924882)
-light_color = Color(0.7019608, 1, 1, 1)
+light_color = Color(1, 0, 0, 1)
 light_energy = 4.0
 light_indirect_energy = 4.0
 spot_range = 105.137276
@@ -62,7 +62,7 @@ spot_angle = 37.722065
 
 [node name="SpotLight3D4" type="SpotLight3D" parent="Spotlight" unique_id=884138852]
 transform = Transform3D(1, 0, 0, 0, -0.6738264, 0.7388897, 0, -0.7388897, -0.6738264, 9.983353, 20.237265, -0.28924882)
-light_color = Color(0.7019608, 1, 1, 1)
+light_color = Color(0.63389754, 0.3674588, 1, 1)
 light_energy = 4.0
 light_indirect_energy = 4.0
 spot_range = 101.755844
@@ -70,7 +70,7 @@ spot_angle = 37.722065
 
 [node name="SpotLight3D5" type="SpotLight3D" parent="Spotlight" unique_id=1103060341]
 transform = Transform3D(1, 0, 0, 0, -0.7634189, 0.64590377, 0, -0.64590377, -0.7634189, 0.045862198, 19.644428, -0.28924882)
-light_color = Color(0.7019608, 1, 1, 1)
+light_color = Color(0, 0.7543013, 7.70092e-07, 1)
 light_energy = 4.0
 light_indirect_energy = 4.0
 spot_range = 105.137276

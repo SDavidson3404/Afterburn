@@ -9,6 +9,7 @@ const STREET_TEMPLATE1 = preload("res://Streets/street_template.tscn") # Road 1 
 
 # Side thing scenes
 const BUILDING1 = preload("res://Streets/Building.tscn") # Building 1 Scene
+const SIDE_ROAD = preload("res://Streets/side_street.tscn") # Side Roads
 
 # Obstacle scenes
 const JUMP_OBSTACLE = preload("res://Obstacles/Testing_Beam.tscn") # An obstacle to jump over
@@ -31,7 +32,6 @@ const ROAD_DESPAWN_OFFSET: float = 40.0
 
 # Arrays to choose from for spawning
 var roads_to_spawn: Array = [STREET_TEMPLATE1] # Possible roads to spawn
-var side_to_spawn: Array = [BUILDING1] # Possible things to spawn on the sides
 var obstacles_to_spawn: Array = [JUMP_OBSTACLE, WALL, SLIDE_BEAM] # Possible obstacles to spawn
 
 # Nodes
@@ -171,10 +171,14 @@ func create_next_road(street_node: street) -> street:
 
 func populate_side_props(street_node: street) -> void:
 	var distance_down_road: int = MIN_LOCAL_DIST
+	var last_was_building: bool = false
 	while distance_down_road < 300:
-		var current_left_spawn = summon_side(street_node)
-		var current_right_spawn = summon_side(street_node)
-		
+		var current_left_spawn = summon_side(street_node, last_was_building)
+		var current_right_spawn = summon_side(street_node, last_was_building)
+		if last_was_building:
+			last_was_building = false
+		else:
+			last_was_building = true
 		current_left_spawn.position = Vector3(-DIST_TO_SIDE, 0.0, -distance_down_road)
 		current_right_spawn.position = Vector3(DIST_TO_SIDE, 0.0, -distance_down_road)
 		current_left_spawn.global_rotation.y = deg_to_rad(LEFT_ANGLE)
@@ -309,8 +313,12 @@ func summon_road() -> street:
 
 
 ## Summons something to go on the side of the road, such as buildings
-func summon_side(road_node: street) -> Node3D:
-	var side_spawn = side_to_spawn.pick_random().instantiate() as Node3D
+func summon_side(road_node: street, is_road: bool) -> Node3D:
+	var side_spawn: Node3D
+	if is_road:
+		side_spawn = SIDE_ROAD.instantiate() as Node3D
+	else:
+		side_spawn = BUILDING1.instantiate() as Node3D
 	road_node.add_child(side_spawn)
 	return side_spawn
 

@@ -8,7 +8,6 @@ const LOG_COOLDOWN: float = 1.0
 
 var _low_fps_timer: float = 0.0
 
-
 func _ready() -> void:
 	version.text = ("Version: " + ProjectSettings.get_setting("application/config/version"))
 
