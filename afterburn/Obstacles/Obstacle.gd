@@ -11,27 +11,34 @@ class_name Obstacle
 @export var brighten_meshes: bool = true
 @export var emission_strength: float = 0.25
 @export var obstacle_color: Color = Color(1.0, 1.0, 1.0, 1.0)
+@export var hit_color: Color = Color(1.0, 0.15, 0.15, 1.0)
+@export var hit_emission_strength: float = 0.8
 
-## Shared material cache so spawned obstacles reuse one material instead of allocating a new one each time.
+## Shared material cache so spawned obstacles reuse materials instead of allocating a new one each time.
 static var _material_cache: Dictionary = {}
 
 
 func _ready() -> void:
 	if brighten_meshes:
-		_apply_bright_material()
+		_apply_material(obstacle_color, emission_strength)
 
 
-## Overrides child MeshInstance3D materials with a shared self-lit material.
-func _apply_bright_material() -> void:
-	var cache_key: String = "%s_%.3f" % [obstacle_color.to_html(true), emission_strength]
+## Turns this obstacle red when collided with by the player.
+func mark_hit() -> void:
+	_apply_material(hit_color, hit_emission_strength)
+
+
+## Overrides child MeshInstance3D materials with a shared self-lit material for the given color and strength.
+func _apply_material(color: Color, strength: float) -> void:
+	var cache_key: String = "%s_%.3f" % [color.to_html(true), strength]
 	var mat: StandardMaterial3D = _material_cache.get(cache_key)
 
 	if mat == null:
 		mat = StandardMaterial3D.new()
-		mat.albedo_color = obstacle_color
+		mat.albedo_color = color
 		mat.emission_enabled = true
-		mat.emission = obstacle_color
-		mat.emission_energy_multiplier = emission_strength
+		mat.emission = color
+		mat.emission_energy_multiplier = strength
 		mat.roughness = 0.6
 		_material_cache[cache_key] = mat
 
