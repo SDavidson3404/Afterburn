@@ -495,20 +495,20 @@ func _setup_how_to_play_ui() -> void:
 		{
 			"id": "magnet",
 			"name": "Magnet",
-			"use": "Attracts items from adjacent lanes to the player. Can attract items from a vertical distance as well, to an extent.",
+			"use": "Attracts items from adjacent lanes and nearby heights. If selected, can be activated on a partial charge.",
 			"nerf": "Power lasts 10% less time (18s instead of 20s)."
 		},
 		{
 			"id": "power_armor",
 			"name": "Power Armor",
-			"use": "Grants 3 hitpoints that protect the player from damage. If selected, can be activated on a partial charge to grant partial armor.",
+			"use": "Grants 4 hitpoints that protect the player from damage. If selected, can be activated on a partial charge.",
 			"nerf": "Damage to power is increased by 20%."
 		},
 		{
 			"id": "hoverboard",
 			"name": "Hoverboard",
-			"use": "Jump higher, decelerate slower, and take less damage when out of power. Jumping reduces duration.",
-			"nerf": "Base acceleration is increased by 15%."
+			"use": "Jump higher, decelerate slower, and take less damage when out of power. Jumping reduces duration. If selected, can be activated on a partial charge.",
+			"nerf": "Base acceleration is increased by 30%."
 		},
 		{
 			"id": "overdriven_rocket",

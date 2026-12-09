@@ -297,9 +297,11 @@ func _is_selected_gadget_active() -> bool:
 		"power_armor":
 			return active_armor_layers.size() > 0
 		"hoverboard":
-			return player != null and player.has_node("HoverboardInstance")
+			var hover = player.get_node_or_null("HoverboardInstance") if player else null
+			return hover != null and not hover.is_queued_for_deletion()
 		"magnet":
-			return player != null and player.has_node("MagnetInstance")
+			var mag = player.get_node_or_null("MagnetInstance") if player else null
+			return mag != null and not mag.is_queued_for_deletion()
 			
 	return false
 
@@ -352,6 +354,17 @@ func reduce_gadget_cooldown(amount: float) -> void:
 	gadget_cooldown_changed.emit(gadget_cooldown_progress, is_gadget_ready)
 
 
+## Refunds leftover charges back to the selected loadout gadget once an overriding pickup depletes.
+func refund_gadget_charges(gadget_id: String, charges: int) -> void:
+	if not is_run_active or charges <= 0 or not selected_gadget:
+		return
+	if selected_gadget.gadget_id != gadget_id:
+		return
+	var max_charges: float = maxf(1.0, float(selected_gadget.cooldown_crystals_required))
+	reduce_gadget_cooldown(float(charges) / max_charges)
+	print("[GADGET REFUND] Refunded ", charges, "/", int(max_charges), " charges to ", selected_gadget.gadget_name)
+
+
 ## Polymorphically triggers equipped gadget active power if ready and sets initial cooldown state.
 func try_use_loadout_gadget() -> void:
 	if not selected_gadget or not is_run_active or not player:
@@ -362,24 +375,20 @@ func try_use_loadout_gadget() -> void:
 		print("[GADGET BLOCKED] Cannot activate selected gadget while an instance of ", selected_gadget.gadget_name, " is active.")
 		return
 
-	# Special partial-activation logic for Power Armor
-	if selected_gadget.gadget_id == "power_armor":
-		var recharges: int = 6 if is_gadget_ready else clampi(int(round((1.0 - gadget_cooldown_progress) * 6.0)), 0, 6)
-		if recharges < 2:
-			print("[GADGET BLOCKED] Power Armor requires at least 2/6 recharge to activate (Current: ", recharges, "/6).")
+	# Partial-activation logic for Magnet (5), Hoverboard (5), and Power Armor (4)
+	if selected_gadget.gadget_id in ["magnet", "hoverboard", "power_armor"]:
+		var max_charges: int = max(1, selected_gadget.cooldown_crystals_required)
+		var current_charges: int = max_charges if is_gadget_ready else clampi(int(round((1.0 - gadget_cooldown_progress) * float(max_charges))), 0, max_charges)
+		if current_charges < 1:
+			print("[GADGET BLOCKED] ", selected_gadget.gadget_name, " requires at least 1/", max_charges, " charge to activate.")
 			return
 
-		@warning_ignore("integer_division")
-		var hits_to_grant: int = recharges / 2
-		var recharges_consumed: int = hits_to_grant * 2
-		var remaining_recharges: int = recharges - recharges_consumed
+		print("[GADGET ACTIVATED] ", selected_gadget.gadget_name, " activated with ", current_charges, "/", max_charges, " charges!")
+		selected_gadget.activate_ability(player, self, true, current_charges)
 
-		print("[GADGET ACTIVATED] Power Armor activated with ", recharges, "/6 recharge! Hits granted: ", hits_to_grant, " | Subtracted: ", recharges_consumed, " | Remaining: ", remaining_recharges, "/6")
-		selected_gadget.activate_ability(player, self, true, hits_to_grant)
-
-		gadget_cooldown_progress = 1.0 - (float(remaining_recharges) / 6.0)
-		is_gadget_ready = (remaining_recharges == 6)
-		gadget_cooldown_changed.emit(gadget_cooldown_progress, is_gadget_ready)
+		is_gadget_ready = false
+		gadget_cooldown_progress = 1.0
+		gadget_cooldown_changed.emit(1.0, false)
 		return
 
 	# Standard gadget activation (requires full cooldown readiness)
@@ -458,7 +467,7 @@ func obstacle_hit(damage: float = 25.0) -> void:
 			print("[OBSTACLE HIT] Power Armor absorbed hit! Hits remaining: ", armor.hits_remaining)
 		return
 		
-	# Overdrive Surge reduces skateboard health by 10% per hit (4% with Hoverboard active)
+	# Overdrive Surge reduces skateboard health by 10% per hit (6% with Hoverboard active)
 	if is_overdrive_surge:
 		var surge_damage: float = overdrive_surge_hit_damage * obstacle_damage_multiplier * overdrive_surge_damage_multiplier
 		overdrive_surge_health = maxf(0.0, overdrive_surge_health - surge_damage)
@@ -471,7 +480,7 @@ func obstacle_hit(damage: float = 25.0) -> void:
 			end_run()
 		return
 
-	# Coasting collision reduces speed by 50% of current_speed (min 20 m/s), scaled to 40% when Hoverboard is active
+	# Coasting collision reduces speed by 50% of current_speed (min 20 m/s), scaled to 80% when Hoverboard is active
 	if is_coasting:
 		var speed_loss: float = maxf(current_speed * coasting_crash_speed_percent, coasting_crash_min_speed_loss) * obstacle_damage_multiplier * coasting_crash_multiplier
 		current_speed = maxf(0.0, current_speed - speed_loss)

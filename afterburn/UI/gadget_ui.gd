@@ -36,7 +36,8 @@ const GADGET_COLORS: Dictionary = {
 ## Data container class representing rendering instructions for a single HUD status circle.
 class CircleData:
 	var fill_ratio: float = 0.0
-	var is_thirds: bool = false
+	var is_segmented: bool = false
+	var max_segments: int = 4
 	var hits: int = 0
 	var color: Color = Color.GREEN
 	var bg_color: Color = Color.BLACK
@@ -116,8 +117,9 @@ func _update_circle_stack() -> void:
 			primary_circle.fill_ratio = clampf(active_magnet.duration / active_magnet.max_duration, 0.0, 1.0)
 		elif equipped_id == "power_armor" and active_armor:
 			active_found = true
-			primary_circle.is_thirds = true
+			primary_circle.is_segmented = true
 			primary_circle.hits = active_armor.hits_remaining
+			primary_circle.max_segments = active_armor.max_hits
 		elif equipped_id == "overdriven_rocket":
 			# Overdriven Rocket charging circle remains where it was and displays cooldown charge progress
 			active_found = true
@@ -139,8 +141,9 @@ func _update_circle_stack() -> void:
 		right_index += 1
 	if active_armor and equipped_id != "power_armor":
 		var c := _create_circle_data("power_armor")
-		c.is_thirds = true
+		c.is_segmented = true
 		c.hits = active_armor.hits_remaining
+		c.max_segments = active_armor.max_hits
 		c.draw_pos = Vector2(0, right_index * circle_spacing)
 		c.circle_radius = radius
 		active_circles.append(c)
@@ -213,8 +216,8 @@ func _draw() -> void:
 		var rad: float = circle_data.circle_radius
 		
 		draw_circle(center, rad, circle_data.bg_color)
-		if circle_data.is_thirds:
-			_draw_armor_thirds(center, rad, circle_data.hits, circle_data.color)
+		if circle_data.is_segmented:
+			_draw_armor_segments(center, rad, circle_data.hits, circle_data.max_segments, circle_data.color)
 		else:
 			_draw_pie_wedge(center, rad, circle_data.fill_ratio, circle_data.color)
 
@@ -239,13 +242,14 @@ func _draw_pie_wedge(center: Vector2, rad: float, ratio: float, color: Color) ->
 	draw_polygon(points, PackedColorArray([color]))
 
 
-## Renders up to 3 equal 120-degree arc segments.
-func _draw_armor_thirds(center: Vector2, rad: float, hits: int, color: Color) -> void:
-	var segment_angle: float = TAU / 3.0
+## Renders equal arc segments (e.g., 4 quarters for Power Armor).
+func _draw_armor_segments(center: Vector2, rad: float, hits: int, total_segments: int, color: Color) -> void:
+	var seg_count: int = max(1, total_segments)
+	var segment_angle: float = TAU / float(seg_count)
 	var start_offset: float = -PI / 2.0
 
 	# Draw filled arc polygons for active hit points
-	for i in range(hits):
+	for i in range(clampi(hits, 0, seg_count)):
 		var points: PackedVector2Array = [center]
 		var seg_start: float = start_offset + (i * segment_angle)
 		for j in range(11):
@@ -254,7 +258,7 @@ func _draw_armor_thirds(center: Vector2, rad: float, hits: int, color: Color) ->
 		draw_polygon(points, PackedColorArray([color]))
 
 	# Draw segment divider lines across shield boundaries
-	for i in range(3):
+	for i in range(seg_count):
 		var div_angle: float = start_offset + (i * segment_angle)
 		var div_end: Vector2 = center + Vector2(cos(div_angle), sin(div_angle)) * rad
 		draw_line(center, div_end, DIVIDER_COLOR, 3.0)

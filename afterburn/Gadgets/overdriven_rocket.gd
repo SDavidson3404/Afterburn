@@ -13,6 +13,6 @@ func apply_loadout_nerf(power_manager: Node) -> void:
 		power_manager.set("has_overdriven_rocket", true)
 
 ## Activates overcharged rocket state, suspending passive fuel drain for a timed window.
-func activate_ability(_player: Node3D, power_manager: Node, _is_from_loadout: bool = false, _hits: int = 3) -> void:
+func activate_ability(_player: Node3D, power_manager: Node, _is_from_loadout: bool = false, _charges: int = -1) -> void:
 	if power_manager and power_manager.has_method("activate_overdrive_rocket"):
 		power_manager.activate_overdrive_rocket()
