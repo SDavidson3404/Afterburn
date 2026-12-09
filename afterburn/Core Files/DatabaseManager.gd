@@ -270,8 +270,8 @@ func add_crystal() -> void:
 
 
 ## Increments total gadget pickup count and updates gadget score total.
-func add_gadget() -> void:
-	gadget_score += GADGET_POINTS
+func add_gadget(points: int = GADGET_POINTS) -> void:
+	gadget_score += points
 	gadgets += 1
 
 

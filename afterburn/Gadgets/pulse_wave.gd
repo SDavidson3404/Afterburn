@@ -4,7 +4,10 @@ extends GadgetBase
 
 @export_category("Ability Properties")
 ## Probability (0.0 to 1.0) of spawning a gadget pickup when an obstacle is cleared.
-@export var gadget_drop_chance: float = 0.12
+@export var gadget_drop_chance: float = 0.15
+
+## Score points awarded when collecting a gadget dropped by Pulse Wave.
+@export var dropped_gadget_points: int = 100
 
 
 func _init() -> void:
@@ -43,6 +46,8 @@ func _spawn_gadget_pickup_at(pos: Vector3, scene: Node) -> void:
 	var pickup_scene = load("res://Gadgets/gadget_pickup.tscn")
 	if pickup_scene:
 		var pickup = pickup_scene.instantiate() as Node3D
+		if "point_value" in pickup:
+			pickup.point_value = dropped_gadget_points
 		scene.add_child(pickup)
 		# Uniform Y-position ensuring slide & jump pickup consistency
 		pickup.global_position = Vector3(pos.x, 1.8, pos.z)

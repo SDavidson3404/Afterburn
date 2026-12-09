@@ -9,6 +9,9 @@ enum GadgetType { RANDOM, PULSE_WAVE, MAGNET, POWER_ARMOR, HOVERBOARD, OVERDRIVE
 ## The specific gadget type this node represents. Defaults to RANDOM for procedural spawns.
 @export var gadget_type: GadgetType = GadgetType.RANDOM
 
+## Score points awarded when this gadget pickup is collected.
+@export var point_value: int = 1000
+
 # Gadget Models
 @onready var placeholder_gadget: Node3D = $"Placeholder Gadget"
 @onready var magnet: Node3D = $Magnet
@@ -107,7 +110,7 @@ func _on_body_entered(body: Node3D) -> void:
 		
 		_trigger_pickup_effect(player_node)
 		if get_node_or_null("/root/DatabaseManager"):
-			DatabaseManager.add_gadget()
+			DatabaseManager.add_gadget(point_value)
 		queue_free()
 
 
