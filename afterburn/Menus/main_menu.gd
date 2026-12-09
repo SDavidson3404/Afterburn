@@ -451,7 +451,7 @@ func _setup_how_to_play_ui() -> void:
 
 	var objective_lines: Array[String] = [
 		"Using a rocket-powered skateboard, make it as far as you can in the streets with the most points.",
-		"A power crystal will spawn every few seconds. Collecting these restores power to your rocket and recharges selected gadget useage.",
+		"A power crystal will spawn every few seconds. Collecting these restores power to your rocket and recharges selected gadget usage.",
 		"Dodge obstacles to avoid taking damage.",
 		"Gadgets will spawn periodically. Collect these to assist you on your run.",
 		"Scoring points earns you coins. Coins are used in the store to unlock permanent gadgets. However, each one comes with a trade-off."
@@ -472,7 +472,7 @@ func _setup_how_to_play_ui() -> void:
 	root_vbox.add_child(page_2_scroll)
 
 	var gadget_table := GridContainer.new()
-	gadget_table.columns = 3
+	gadget_table.columns = 5
 	gadget_table.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	gadget_table.add_theme_constant_override("h_separation", 4)
 	gadget_table.add_theme_constant_override("v_separation", 4)
@@ -480,9 +480,11 @@ func _setup_how_to_play_ui() -> void:
 
 	# Table Header Row
 	var header_bg := Color(0.12, 0.18, 0.22, 1.0)
-	gadget_table.add_child(_make_htp_cell("Gadget", Color(0.0, 0.9, 0.9, 1.0), 18, header_bg, HORIZONTAL_ALIGNMENT_CENTER, 165.0))
-	gadget_table.add_child(_make_htp_cell("Ability / Use", Color(0.0, 0.9, 0.9, 1.0), 18, header_bg, HORIZONTAL_ALIGNMENT_CENTER, 0.0, 1.35))
-	gadget_table.add_child(_make_htp_cell("Trade-off (If Selected)", Color(1.0, 0.45, 0.45, 1.0), 18, header_bg, HORIZONTAL_ALIGNMENT_CENTER, 0.0, 1.0))
+	gadget_table.add_child(_make_htp_cell("Gadget", Color(0.0, 0.9, 0.9, 1.0), 16, header_bg, HORIZONTAL_ALIGNMENT_CENTER, 145.0))
+	gadget_table.add_child(_make_htp_cell("Ability / Use", Color(0.0, 0.9, 0.9, 1.0), 16, header_bg, HORIZONTAL_ALIGNMENT_CENTER, 0.0, 1.45))
+	gadget_table.add_child(_make_htp_cell("Trade-off (If Selected)", Color(1.0, 0.45, 0.45, 1.0), 16, header_bg, HORIZONTAL_ALIGNMENT_CENTER, 0.0, 1.0))
+	gadget_table.add_child(_make_htp_cell("Crystals\n(Full)", Color(0.0, 0.9, 0.9, 1.0), 15, header_bg, HORIZONTAL_ALIGNMENT_CENTER, 90.0))
+	gadget_table.add_child(_make_htp_cell("Partial\nCharge", Color(0.0, 0.9, 0.9, 1.0), 15, header_bg, HORIZONTAL_ALIGNMENT_CENTER, 85.0))
 
 	# Gadget Data Rows
 	var gadget_rows: Array[Dictionary] = [
@@ -490,31 +492,41 @@ func _setup_how_to_play_ui() -> void:
 			"id": "pulse_wave",
 			"name": "Pulse Wave",
 			"use": "Destroys obstacles in front of the player. Destroyed obstacles have a small chance of spawning gadgets.",
-			"nerf": "Receives 75% power from crystals instead of 100%."
+			"nerf": "Receives 75% power from crystals instead of 100%.",
+			"crystals": "6",
+			"partial": false
 		},
 		{
 			"id": "magnet",
 			"name": "Magnet",
-			"use": "Attracts items from adjacent lanes and nearby heights. If selected, can be activated on a partial charge.",
-			"nerf": "Power lasts 10% less time (18s instead of 20s)."
+			"use": "Attracts items from adjacent lanes and nearby heights.",
+			"nerf": "Power lasts 10% less time (18s instead of 20s).",
+			"crystals": "5",
+			"partial": true
 		},
 		{
 			"id": "power_armor",
 			"name": "Power Armor",
-			"use": "Grants 4 hitpoints that protect the player from damage. If selected, can be activated on a partial charge.",
-			"nerf": "Damage to power is increased by 20%."
+			"use": "Grants 4 hitpoints that protect the player from damage.",
+			"nerf": "Damage to power is increased by 20%.",
+			"crystals": "4",
+			"partial": true
 		},
 		{
 			"id": "hoverboard",
 			"name": "Hoverboard",
-			"use": "Jump higher, decelerate slower, and take less damage when out of power. Jumping reduces duration. If selected, can be activated on a partial charge.",
-			"nerf": "Base acceleration is increased by 30%."
+			"use": "Jump higher, decelerate slower, and take less damage when out of power. Jumping reduces duration.",
+			"nerf": "Base acceleration is increased by 30%.",
+			"crystals": "5",
+			"partial": true
 		},
 		{
 			"id": "overdriven_rocket",
 			"name": "Overdriven Rocket",
 			"use": "Grants extra power and stays active as long as it has power. Dashing does not consume overdrive power. Can be stacked.",
-			"nerf": "Unstable rocket — keep it stable by retaining power... or else!"
+			"nerf": "Unstable rocket — keep it stable by retaining power... or else!",
+			"crystals": "6",
+			"partial": false
 		}
 	]
 
@@ -523,10 +535,15 @@ func _setup_how_to_play_ui() -> void:
 		var row_bg: Color = Color(0.08, 0.08, 0.11, 1.0) if i % 2 == 0 else Color(0.11, 0.11, 0.15, 1.0)
 		var hex: String = DatabaseManager.GADGET_COLOR_HEX.get(row["id"], "#ffffff") if get_node_or_null("/root/DatabaseManager") else "#ffffff"
 		var name_color: Color = Color.html(hex)
+		var partial_enabled: bool = row["partial"]
+		var partial_text: String = "Yes" if partial_enabled else "No"
+		var partial_color: Color = Color(0.35, 0.95, 0.45, 1.0) if partial_enabled else Color(0.65, 0.65, 0.70, 1.0)
 
-		gadget_table.add_child(_make_htp_cell(row["name"], name_color, 16, row_bg, HORIZONTAL_ALIGNMENT_CENTER, 165.0))
-		gadget_table.add_child(_make_htp_cell(row["use"], Color.WHITE, 15, row_bg, HORIZONTAL_ALIGNMENT_LEFT, 0.0, 1.35))
-		gadget_table.add_child(_make_htp_cell(row["nerf"], Color(1.0, 0.80, 0.80, 1.0), 15, row_bg, HORIZONTAL_ALIGNMENT_LEFT, 0.0, 1.0))
+		gadget_table.add_child(_make_htp_cell(row["name"], name_color, 15, row_bg, HORIZONTAL_ALIGNMENT_CENTER, 145.0))
+		gadget_table.add_child(_make_htp_cell(row["use"], Color.WHITE, 14, row_bg, HORIZONTAL_ALIGNMENT_LEFT, 0.0, 1.45))
+		gadget_table.add_child(_make_htp_cell(row["nerf"], Color(1.0, 0.80, 0.80, 1.0), 14, row_bg, HORIZONTAL_ALIGNMENT_LEFT, 0.0, 1.0))
+		gadget_table.add_child(_make_htp_cell(row["crystals"], Color(0.0, 0.9, 0.9, 1.0), 17, row_bg, HORIZONTAL_ALIGNMENT_CENTER, 90.0))
+		gadget_table.add_child(_make_htp_cell(partial_text, partial_color, 15, row_bg, HORIZONTAL_ALIGNMENT_CENTER, 85.0))
 
 	# --- FOOTER NAVIGATION ---
 	var footer := HBoxContainer.new()
