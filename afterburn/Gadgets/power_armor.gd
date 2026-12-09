@@ -27,7 +27,6 @@ func activate_ability(player: Node3D, power_manager: Node, is_from_loadout: bool
 		if not is_from_loadout:
 			if existing.is_from_loadout and power_manager and power_manager.selected_gadget and power_manager.selected_gadget.gadget_id == gadget_id:
 				existing.pending_refund_charges = existing.hits_remaining
-				print("[POWER ARMOR OVERRIDE] Pickup overrode loadout Power Armor (", existing.hits_remaining, " hits left) -> ", existing.pending_refund_charges, " charges queued for refund.")
 			existing.is_from_loadout = false
 			existing.hits_remaining = max_hits
 			existing.max_hits = max_hits

@@ -31,7 +31,6 @@ func activate_ability(player: Node3D, power_manager: Node, is_from_loadout: bool
 			if existing.is_from_loadout and power_manager and power_manager.selected_gadget and power_manager.selected_gadget.gadget_id == gadget_id:
 				var leftover_charges: int = int(floor(existing.duration / SECONDS_PER_CHARGE))
 				existing.pending_refund_charges = leftover_charges
-				print("[HOVERBOARD OVERRIDE] Pickup overrode loadout Hoverboard (", "%.1f" % existing.duration, "s left) -> ", leftover_charges, " charges queued for refund.")
 			existing.is_from_loadout = false
 			existing.duration = duration
 			existing.max_duration = duration

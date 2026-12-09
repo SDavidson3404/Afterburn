@@ -98,16 +98,12 @@ func _on_body_entered(body: Node3D) -> void:
 	var player_node: Node3D = body if body is Player else body.get_parent() as Node3D
 	if player_node and player_node.is_in_group("Player"):
 		_is_collected = true
-		
-		var gadget_name_str: String = TYPE_TO_ID.get(gadget_type, "gadget").replace("_", " ").capitalize()
-		
-		# If tagged by spawner, forward to gadget_spawn to print elapsed time and reset timer
+
+		# If tagged by spawner, forward to gadget_spawn to reset spawn timer
 		var spawner = get_meta("spawner") if has_meta("spawner") else null
 		if is_instance_valid(spawner) and spawner.has_method("on_gadget_collected"):
-			spawner.on_gadget_collected(self, gadget_name_str)
-		else:
-			print("[ITEM PICKUP] Collected ", gadget_name_str, " Pickup at position: ", global_position)
-		
+			spawner.on_gadget_collected()
+
 		_trigger_pickup_effect(player_node)
 		if get_node_or_null("/root/DatabaseManager"):
 			DatabaseManager.add_gadget(point_value)

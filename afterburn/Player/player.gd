@@ -441,8 +441,7 @@ func _on_power_invincibility_changed(_is_invincible: bool) -> void:
 var time_left: int = 3
 
 ## Runs on losing the game
-func lose() -> void: 
-	print("YOU LOST")
+func lose() -> void:
 	if not game_over_screen:
 		game_over_screen = get_node_or_null("../GameOverScreen")
 	if not game_over_screen:

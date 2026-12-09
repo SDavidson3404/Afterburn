@@ -13,7 +13,6 @@ extends Node3D
 var _active_gadget: Node3D = null
 var _distance_traveled_since_spawn: float = 0.0
 var _target_distance_for_next_spawn: float = 0.0
-var _timer: float = 0.0
 
 func _ready() -> void:
 	if power_mgr:
@@ -34,9 +33,6 @@ func _physics_process(delta: float) -> void:
 	if body == null:
 		return
 
-	# Accumulate elapsed time for gadget interval
-	_timer += delta
-
 	# Monitor active gadget position; ignore if already queued for collection/deletion
 	if is_instance_valid(_active_gadget):
 		if _active_gadget.is_queued_for_deletion():
@@ -44,11 +40,6 @@ func _physics_process(delta: float) -> void:
 
 		var relative_z: float = body.to_local(_active_gadget.global_position).z
 		if relative_z > 5.0:
-			var gadget_name_str: String = "Gadget"
-			if "gadget_type" in _active_gadget and "TYPE_TO_ID" in _active_gadget:
-				gadget_name_str = _active_gadget.TYPE_TO_ID.get(_active_gadget.gadget_type, "gadget").replace("_", " ").capitalize()
-			
-			print("[ITEM MISSED] ", gadget_name_str, " Pickup missed at position: ", _active_gadget.global_position, " | Time: ", "%.1f" % _timer, "s")
 			_active_gadget.queue_free()
 			_reset_cooldown_and_calculate_next()
 		return
@@ -96,17 +87,9 @@ func _spawn_gadget() -> void:
 	gadget_instance.global_position = spawn_pos
 	_active_gadget = gadget_instance
 
-	# Terminal Debug Log
-	var gadget_name_str: String = "Gadget"
-	if "gadget_type" in gadget_instance and "TYPE_TO_ID" in gadget_instance:
-		gadget_name_str = gadget_instance.TYPE_TO_ID.get(gadget_instance.gadget_type, "gadget").replace("_", " ").capitalize()
-	
-	print("[ITEM SPAWN] ", gadget_name_str, " Pickup spawned at position: ", gadget_instance.global_position, " (Lane: ", random_lane + 1, ")")
-
 	gadget_instance.tree_exited.connect(_on_gadget_tree_exited)
 
-func on_gadget_collected(gadget_node: Node3D, gadget_name_str: String) -> void:
-	print("[ITEM PICKUP] Collected ", gadget_name_str, " Pickup at position: ", gadget_node.global_position, " | Time: ", "%.1f" % _timer, "s")
+func on_gadget_collected(_gadget_node: Node3D = null, _gadget_name_str: String = "") -> void:
 	_reset_cooldown_and_calculate_next()
 
 func _on_gadget_tree_exited() -> void:
@@ -116,7 +99,6 @@ func _reset_cooldown_and_calculate_next() -> void:
 	if is_instance_valid(_active_gadget) and _active_gadget.tree_exited.is_connected(_on_gadget_tree_exited):
 		_active_gadget.tree_exited.disconnect(_on_gadget_tree_exited)
 	_active_gadget = null
-	_timer = 0.0
 	_distance_traveled_since_spawn = 0.0
 	_target_distance_for_next_spawn = _calculate_next_spawn_distance()
 

@@ -104,9 +104,6 @@ func spawn_crystal() -> void:
 	spawn_pos.y = 1.8 # Uniform height ensuring slide & jump pickup consistency
 
 	crystal.global_position = spawn_pos
-	
-	# Terminal Debug Log
-	print("[ITEM SPAWN] Power Crystal spawned at position: ", crystal.global_position, " (Lane: ", random_lane + 1, ")")
 
 
 func _on_crystal_tree_exited() -> void:
@@ -128,8 +125,6 @@ func on_crystal_collected() -> void:
 
 ## Callback triggered when active crystal passes behind player uncollected.
 func on_crystal_missed() -> void:
-	if is_instance_valid(_active_crystal):
-		print("[ITEM MISSED] Power Crystal missed at position: ", _active_crystal.global_position)
 	_clear_active_crystal()
 	_calculate_and_start_spawn_timer()
 
