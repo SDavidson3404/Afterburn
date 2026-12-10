@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://bohcd45ewcaui" path="res://Player/player.tscn" id="2_p2aqa"]
 [ext_resource type="PackedScene" uid="uid://bfyf2n3db7drf" path="res://Streets/street_template.tscn" id="3_njtwf"]
 [ext_resource type="Script" uid="uid://b1l2tf67oemvh" path="res://Core Files/power.gd" id="4_twrms"]
-[ext_resource type="Script" uid="uid://chuetmrhvme46" path="res://Spawners/crystal_spawn.gd" id="5_fpvtv"]
+[ext_resource type="Script" uid="uid://c0ehb4w56qf5v" path="res://Spawners/crystal_spawn.gd" id="5_fpvtv"]
 [ext_resource type="PackedScene" uid="uid://bwrujnxvsre36" path="res://Collectibles/crystal.tscn" id="6_xyyd5"]
 [ext_resource type="PackedScene" uid="uid://dq8tr83phbqvk" path="res://UI/loadout_ui.tscn" id="7_u00nq"]
 [ext_resource type="Script" uid="uid://q8wuo3kblhml" path="res://Gadgets/gadget_spawn.gd" id="8_ofoby"]
