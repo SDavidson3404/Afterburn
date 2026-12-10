@@ -72,13 +72,13 @@ var overdrive_surge_damage_multiplier: float = 1.0
 var gadget_cooldown_progress: float = 0.0
 var is_gadget_ready: bool = true
 
-## Overdriven Rocket state flags (overdrive_rocket_max_duration represents 50 fuel units)
+## Overdriven Rocket state flags (overdrive_rocket_max_duration represents 25 fuel units)
 var has_overdriven_rocket: bool = false
 var is_overdrive_surge: bool = false
 var overdrive_surge_health: float = 0.0
 var is_overcharged: bool = false
 var overdrive_rocket_timer: float = 0.0
-var overdrive_rocket_max_duration: float = 50.0
+var overdrive_rocket_max_duration: float = 25.0
 var overdrive_rocket_timers: Array[float] = []
 
 # Armor interception registry and runtime state trackers
@@ -197,32 +197,21 @@ func _process(delta: float) -> void:
 		current_speed = move_toward(current_speed, max_speed, 50.0 * delta)
 	
 	else:
-		if is_overcharged:
-			# Drain the active rocket timer at the front of the queue
-			var active_drain: float = power_drain_rate * passive_drain_multiplier
-			if not overdrive_rocket_timers.is_empty():
-				overdrive_rocket_timers[0] = maxf(0.0, overdrive_rocket_timers[0] - (active_drain * delta))
-				overdrive_rocket_timer = overdrive_rocket_timers[0]
-				
-				# Pop depleted rocket stack and advance to the next queued stack
-				if overdrive_rocket_timers[0] <= 0.0:
-					overdrive_rocket_timers.pop_front()
-					if overdrive_rocket_timers.is_empty():
-						is_overcharged = false
-						overdrive_rocket_timer = 0.0
-					else:
-						overdrive_rocket_timer = overdrive_rocket_timers[0]
-			else:
-				is_overcharged = false
-				overdrive_rocket_timer = 0.0
-		else:
-			if not was_invincible_this_frame:
-				var active_drain: float = power_drain_rate * passive_drain_multiplier
-				current_power = maxf(0.0, current_power - (active_drain * delta))
+		if not was_invincible_this_frame:
+			var drain_amount: float = power_drain_rate * passive_drain_multiplier * delta
+
+			# Drain main suit power first, then spill any overflow into Overdriven Rocket stacks
+			if current_power > 0.0:
+				var previous_power: float = current_power
+				current_power = maxf(0.0, current_power - drain_amount)
+				drain_amount = maxf(0.0, drain_amount - previous_power)
 				power_changed.emit(current_power, max_power)
-				
-				if current_power <= 0.0:
-					_handle_zero_power()
+
+			if drain_amount > 0.0 and is_overcharged:
+				_drain_overdrive_stacks(drain_amount)
+
+			if current_power <= 0.0 and not is_overcharged:
+				_handle_zero_power()
 		
 		# Catch-up acceleration logic restoring player speed after obstacle collisions
 		if current_speed < target_speed:
@@ -441,6 +430,27 @@ func unregister_armor_layer(armor_node: Node) -> void:
 	active_armor_layers.erase(armor_node)
 
 
+## Drains the given fuel or damage amount across active Overdriven Rocket stacks.
+## Returns any remaining amount left unabsorbed after all stacks deplete.
+func _drain_overdrive_stacks(amount: float) -> float:
+	var remaining: float = amount
+	while remaining > 0.0 and not overdrive_rocket_timers.is_empty():
+		if overdrive_rocket_timers[0] > remaining:
+			overdrive_rocket_timers[0] -= remaining
+			remaining = 0.0
+		else:
+			remaining -= overdrive_rocket_timers[0]
+			overdrive_rocket_timers.pop_front()
+
+	if overdrive_rocket_timers.is_empty():
+		is_overcharged = false
+		overdrive_rocket_timer = 0.0
+	else:
+		overdrive_rocket_timer = overdrive_rocket_timers[0]
+
+	return remaining
+
+
 ## Intercepts collision damage through active armor, overdrive rocket stacks, or suit power meter.
 func obstacle_hit(damage: float = 25.0) -> void:
 	if not is_run_active or is_invincible:
@@ -479,32 +489,20 @@ func obstacle_hit(damage: float = 25.0) -> void:
 		return
 	
 	var total_damage: float = damage * obstacle_damage_multiplier
+	var remaining_damage: float = total_damage
 
-	# Deduct damage from overcharged rocket stacks before affecting suit power
-	if is_overcharged and not overdrive_rocket_timers.is_empty():
-		var remaining_damage: float = total_damage
-		while remaining_damage > 0.0 and not overdrive_rocket_timers.is_empty():
-			if overdrive_rocket_timers[0] > remaining_damage:
-				overdrive_rocket_timers[0] -= remaining_damage
-				remaining_damage = 0.0
-			else:
-				remaining_damage -= overdrive_rocket_timers[0]
-				overdrive_rocket_timers.pop_front()
-		
-		if overdrive_rocket_timers.is_empty():
-			is_overcharged = false
-			overdrive_rocket_timer = 0.0
-		else:
-			overdrive_rocket_timer = overdrive_rocket_timers[0]
-		
-		if remaining_damage <= 0.0:
-			return
-		else:
-			total_damage = remaining_damage
+	# Deduct damage from main suit power first
+	if current_power > 0.0:
+		var absorbed_by_main: float = minf(current_power, remaining_damage)
+		current_power = maxf(0.0, current_power - absorbed_by_main)
+		remaining_damage -= absorbed_by_main
+		power_changed.emit(current_power, max_power)
 
-	current_power = maxf(0.0, current_power - total_damage)
-	power_changed.emit(current_power, max_power)
-	if current_power <= 0.0:
+	# Spill any leftover damage into Overdriven Rocket stacks
+	if remaining_damage > 0.0 and is_overcharged:
+		_drain_overdrive_stacks(remaining_damage)
+
+	if current_power <= 0.0 and not is_overcharged:
 		_handle_zero_power()
 
 
