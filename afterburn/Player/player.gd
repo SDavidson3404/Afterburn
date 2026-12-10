@@ -108,9 +108,11 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("S") and not is_sliding and body.is_on_floor(): 
 		slide()
 	
-	# If W is pressed and the current power is greater than or equal to the cost
-	if event.is_action_pressed("W") and power_node:
-		if power_node.current_power >= power_node.dash_cost:
+	# If W is pressed, the run is active, speed is below Mach 1, and power covers the scaled dash cost
+	if event.is_action_pressed("W") and power_node and power_node.is_run_active:
+		var dash_scale: float = power_node.get_dash_scale(dash_multiplier)
+		var effective_dash_cost: float = power_node.get_effective_dash_cost(dash_multiplier)
+		if dash_scale > 0.001 and power_node.current_power >= effective_dash_cost:
 			# Set dashing to true and emit the dashing signal
 			is_dashing = true
 			is_currently_dashing = true
@@ -204,14 +206,19 @@ func _physics_process(delta: float) -> void:
 	# Set sideways movement to 0
 	body.velocity.x = 0.0
 	
-	# If you are dashing, set the velocity to current speed of the power, times the dash multiplier and set is dashing to false
+	# If you are dashing, boost speed up to Mach 1 and scale return duration above half Mach 1
 	if is_dashing:
-		var target_vel_z: float = -power_node.current_speed
-		body.velocity.z = target_vel_z * dash_multiplier
+		var capped_dash_speed: float = minf(power_node.current_speed * dash_multiplier, power_node.max_speed)
+		body.velocity.z = -capped_dash_speed
 		is_dashing = false
-		var excess_speed: float = abs(body.velocity.z - target_vel_z)
-		var decel_duration: float = 1.0 / maxf(dash_decel_multiplier, 0.01)
-		dash_decel_rate = excess_speed / maxf(decel_duration, 0.01)
+		var excess_speed: float = maxf(0.0, capped_dash_speed - power_node.current_speed)
+		var dash_scale: float = power_node.get_dash_scale(dash_multiplier)
+		if excess_speed > 0.0 and dash_scale > 0.001:
+			var decel_duration: float = dash_scale / maxf(dash_decel_multiplier, 0.01)
+			dash_decel_rate = excess_speed / maxf(decel_duration, 0.01)
+		else:
+			is_currently_dashing = false
+			dash_decel_rate = 0.0
 	
 	# Otherwise if you are starting the run, set the initial velocity and note that it was set up
 	elif starting_run:
@@ -233,6 +240,9 @@ func _physics_process(delta: float) -> void:
 			dash_decel_rate = 0.0
 			body.velocity.z = move_toward(body.velocity.z, target_vel_z, 50.0 * delta)
 	
+	# Enforce strict Mach 1 forward velocity cap
+	body.velocity.z = maxf(body.velocity.z, -power_node.max_speed)
+
 	# Set the current speed to the forward velocity of the body
 	current_speed = -body.velocity.z
 	
@@ -345,13 +355,13 @@ func _on_power_changed(current_power: float, _max_power: float) -> void:
 		return
 	_update_power_meter_color(current_power)
 
-## Keeps the outline white until power is fully depleted (0), while turning the fill red below dash_cost (25)
 func _update_power_meter_color(current_power: float) -> void:
 	if not power_meter or not power_node or not _normal_fill_style or not _normal_bg_style:
 		return
 	power_meter.modulate = POWER_METER_NORMAL_COLOR
 	var is_depleted: bool = current_power <= 0.0
-	var fill_color: Color = power_meter_low_color if current_power < power_node.dash_cost else power_meter_normal_color
+	var effective_dash_cost: float = power_node.get_effective_dash_cost(dash_multiplier)
+	var fill_color: Color = power_meter_low_color if (effective_dash_cost > 0.0 and current_power < effective_dash_cost) else power_meter_normal_color
 	var outline_color: Color = power_meter_low_color if is_depleted else power_meter_normal_color
 
 	_normal_fill_style.bg_color = fill_color

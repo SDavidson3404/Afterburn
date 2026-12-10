@@ -528,9 +528,29 @@ func end_run(emit_game_over: bool = true) -> void:
 		game_over_triggered.emit()
 
 
+## Returns a 0.0 -> 1.0 scale factor for dash cost and return duration.
+## Full (1.0) at or below half of max_speed; decreases linearly to 0.0 at max_speed.
+func get_dash_scale(multiplier: float = 2.0) -> float:
+	if multiplier <= 1.0 or max_speed <= 0.0:
+		return 0.0
+	var half_max: float = max_speed / multiplier
+	if current_speed <= half_max:
+		return 1.0
+	return clampf((max_speed - current_speed) / maxf(max_speed - half_max, 0.001), 0.0, 1.0)
+
+
+## Returns the suit power required to dash at the current speed.
+func get_effective_dash_cost(multiplier: float = 2.0) -> float:
+	return float(dash_cost) * get_dash_scale(multiplier)
+
+
 ## Power drain callback invoked when player dashes.
-func dash():
-	current_power = clampf(current_power - dash_cost, 0.0, max_power)
+func dash() -> void:
+	var mult: float = player.dash_multiplier if player else 2.0
+	var effective_cost: float = get_effective_dash_cost(mult)
+	if effective_cost <= 0.0:
+		return
+	current_power = clampf(current_power - effective_cost, 0.0, max_power)
 	power_changed.emit(current_power, max_power)
 	if current_power <= 0.0 and not is_overcharged:
 		_handle_zero_power()
