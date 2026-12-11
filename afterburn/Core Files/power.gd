@@ -474,12 +474,13 @@ func obstacle_hit(damage: float = 25.0) -> void:
 
 	# Coasting collision reduces speed by 50% of current_speed (min 20 m/s), scaled to 80% when Hoverboard is active
 	if is_coasting:
-		var speed_loss: float = maxf(current_speed * coasting_crash_speed_percent, coasting_crash_min_speed_loss) * obstacle_damage_multiplier * coasting_crash_multiplier
+		var speed_loss: float = maxf(current_speed * coasting_crash_speed_percent, coasting_crash_min_speed_loss) * coasting_crash_multiplier
 		current_speed = maxf(0.0, current_speed - speed_loss)
 
 		# Apply the slowdown immediately to the player body so high-speed impacts don't lag behind
 		if player:
 			player.dash_decel_rate = 0.0
+			player.is_currently_dashing = false
 			player.current_speed = current_speed
 			if player.body:
 				player.body.velocity.z = -current_speed
@@ -500,9 +501,27 @@ func obstacle_hit(damage: float = 25.0) -> void:
 
 	# Spill any leftover damage into Overdriven Rocket stacks
 	if remaining_damage > 0.0 and is_overcharged:
-		_drain_overdrive_stacks(remaining_damage)
+		remaining_damage = _drain_overdrive_stacks(remaining_damage)
 
 	if current_power <= 0.0 and not is_overcharged:
+		# Apply proportional speed loss for any unabsorbed damage past zero power (max 50%, or 40% with Hoverboard)
+		if not has_overdriven_rocket and remaining_damage > 0.0:
+			var overflow_ratio: float = clampf(remaining_damage / maxf(total_damage, 0.001), 0.0, 1.0)
+			var speed_loss: float = current_speed * coasting_crash_speed_percent * overflow_ratio * coasting_crash_multiplier
+			current_speed = maxf(0.0, current_speed - speed_loss)
+
+			# Apply the slowdown immediately to the player body
+			if player:
+				player.dash_decel_rate = 0.0
+				player.is_currently_dashing = false
+				player.current_speed = current_speed
+				if player.body:
+					player.body.velocity.z = -current_speed
+
+			if current_speed <= 0.0:
+				end_run()
+				return
+
 		_handle_zero_power()
 
 
