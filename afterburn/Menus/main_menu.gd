@@ -523,7 +523,7 @@ func _setup_how_to_play_ui() -> void:
 		{
 			"id": "overdriven_rocket",
 			"name": "Overdriven Rocket",
-			"use": "Grants extra power and stays active as long as it has power. Dashing does not consume overdrive power. Can be stacked.",
+			"use": "Grants reserve power used after main power depletes. Cannot dash on reserve power. Can be stacked.",
 			"nerf": "Unstable rocket — keep it stable by retaining power... or else!",
 			"crystals": "6",
 			"partial": false
