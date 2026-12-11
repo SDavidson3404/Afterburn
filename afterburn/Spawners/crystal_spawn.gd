@@ -91,16 +91,10 @@ func spawn_crystal() -> void:
 	# Query dynamic spawn distance scaled to current forward speed
 	var spawn_distance: float = power.get_current_spawn_distance() if power and power.has_method("get_current_spawn_distance") else 45.0
 
-	# Pick a random lane index and convert to symmetric X-coordinate offset
-	var random_lane: int = randi() % total_lanes
-	@warning_ignore("integer_division")
-	var lane_offset_index: int = random_lane - (total_lanes / 2)
-	var x_offset: float = lane_offset_index * lane_width
-
-	# Project position forward along player transform basis
+	# Project position forward along player transform basis, then pick a lane without a Wall
 	var spawn_pos: Vector3 = target_body.global_position
 	spawn_pos += -target_body.global_transform.basis.z * spawn_distance
-	spawn_pos.x = x_offset
+	spawn_pos.x = _pick_safe_lane_x(spawn_pos.z)
 	spawn_pos.y = 1.8 # Uniform height ensuring slide & jump pickup consistency
 
 	crystal.global_position = spawn_pos
@@ -148,3 +142,40 @@ func _calculate_and_start_spawn_timer() -> void:
 	# Only subtract reaction_time; active invincibility holds the timer in _process()
 	_spawn_timer = maxf(0.05, target_drain_time - reaction_time)
 	_is_waiting_to_spawn = true
+
+
+## Picks a random lane X offset at spawn_z that does not overlap any tall Wall obstacle.
+func _pick_safe_lane_x(spawn_z: float) -> float:
+	var candidate_lanes: Array[int] = []
+	for i in range(total_lanes):
+		candidate_lanes.append(i)
+	candidate_lanes.shuffle()
+
+	@warning_ignore("integer_division")
+	var half_lanes: int = total_lanes / 2
+	for lane in candidate_lanes:
+		var x_offset: float = (lane - half_lanes) * lane_width
+		if not _is_blocked_by_wall(x_offset, spawn_z):
+			return x_offset
+
+	return (candidate_lanes[0] - half_lanes) * lane_width
+
+
+## Returns true if a Wall (dodge_capabilities == "False") occupies the given lane and Z range.
+func _is_blocked_by_wall(x_pos: float, z_pos: float) -> bool:
+	const WALL_Z_CLEARANCE: float = 3.0 # Wall half-depth (1.5) + pickup/player clearance (1.5)
+
+	for obs in get_tree().get_nodes_in_group("Obstacles"):
+		if not is_instance_valid(obs) or obs.is_queued_for_deletion():
+			continue
+		if obs is Obstacle and obs.dodge_capabilities == "False":
+			if absf(obs.global_position.z - z_pos) <= WALL_Z_CLEARANCE:
+				var min_x: float = obs.global_position.x - (lane_width * 0.5)
+				var max_x: float = obs.global_position.x + (lane_width * 0.5)
+				if obs.direction_stretched == "Right":
+					max_x += (obs.Row_Count - 1) * lane_width
+				elif obs.direction_stretched == "Left":
+					min_x -= (obs.Row_Count - 1) * lane_width
+				if x_pos >= min_x and x_pos <= max_x:
+					return true
+	return false
