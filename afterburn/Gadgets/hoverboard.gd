@@ -16,9 +16,9 @@ func _init() -> void:
 	cooldown_crystals_required = 5
 
 
-## Applies loadout handicap: Increases overall run acceleration rate by 30%.
+## Applies loadout handicap: Increases overall run acceleration rate by 40%.
 func apply_loadout_nerf(power_manager: Node) -> void:
-	power_manager.speed_acceleration *= 1.30
+	power_manager.speed_acceleration *= 1.40
 
 
 ## Triggers hoverboard with partial or full duration, or overrides an active loadout hoverboard on pickup.

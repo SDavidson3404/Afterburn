@@ -516,7 +516,7 @@ func _setup_how_to_play_ui() -> void:
 			"id": "hoverboard",
 			"name": "Hoverboard",
 			"use": "Jump higher, decelerate slower, and take less damage when out of power. Jumping reduces duration.",
-			"nerf": "Base acceleration is increased by 30%.",
+			"nerf": "Base acceleration is increased by 40%.",
 			"crystals": "5",
 			"partial": true
 		},
