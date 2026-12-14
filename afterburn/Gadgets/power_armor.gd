@@ -13,9 +13,9 @@ func _init() -> void:
 	cooldown_crystals_required = 4
 
 
-## Applies loadout handicap: Increases base obstacle collision damage by 20%.
+## Applies loadout handicap: Increases base obstacle collision damage by 12%.
 func apply_loadout_nerf(power_manager: Node) -> void:
-	power_manager.obstacle_damage_multiplier = 1.2
+	power_manager.obstacle_damage_multiplier = 1.12
 
 
 ## Activates power armor shield with partial or full hits, or overrides an active loadout armor on pickup.

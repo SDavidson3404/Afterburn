@@ -508,7 +508,7 @@ func _setup_how_to_play_ui() -> void:
 			"id": "power_armor",
 			"name": "Power Armor",
 			"use": "Grants 4 hitpoints that protect the player from damage.",
-			"nerf": "Damage to power is increased by 20%.",
+			"nerf": "Damage to power is increased by 12%.",
 			"crystals": "4",
 			"partial": true
 		},
