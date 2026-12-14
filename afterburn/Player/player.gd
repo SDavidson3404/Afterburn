@@ -61,6 +61,7 @@ var _normal_bg_style: StyleBoxFlat = null
 var _surge_flash_time: float = 0.0
 var _surge_fill_style: StyleBoxFlat = null
 var _surge_bg_style: StyleBoxFlat = null
+var _active_score_popups: Array = []
 
 ## Runs when the scene is instanced or loaded in
 func _ready() -> void:
@@ -348,6 +349,9 @@ func connect_signals():
 	Wall_Detection.Wall_Hit.connect(hit)
 	animation_player.animation_finished.connect(_on_animation_finished)
 	power_node.overdrive_surge_changed.connect(_on_overdrive_surge_changed)
+	if get_node_or_null("/root/DatabaseManager"):
+		if not DatabaseManager.points_awarded.is_connected(_on_points_awarded):
+			DatabaseManager.points_awarded.connect(_on_points_awarded)
 
 ## Updates the power meter color when suit power changes
 func _on_power_changed(current_power: float, _max_power: float) -> void:
@@ -526,3 +530,59 @@ func change_afterburn_color(color: Color) -> void:
 	var material: StandardMaterial3D = afterburner.material_override
 	material.emission = color
 	material.albedo_color = color
+
+## Spawns a color-coded "+ [points]" popup beside ScoreLabel that floats up and fades out.
+func _on_points_awarded(points: int, source: String) -> void:
+	if points <= 0 or not power_node or not power_node.is_run_active or not score_label:
+		return
+
+	var ui_parent := score_label.get_parent()
+	if not ui_parent:
+		return
+
+	# Refresh ScoreLabel immediately so the popup aligns to the updated score width
+	score_label.text = ("SCORE: " + DatabaseManager.format_number(DatabaseManager.display_score()))
+
+	var popup := Label.new()
+	popup.text = "+ %s" % DatabaseManager.format_number(points)
+	popup.add_theme_font_size_override("font_size", 28)
+	popup.add_theme_constant_override("outline_size", 4)
+	popup.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.9))
+
+	match source:
+		"crystal":
+			popup.add_theme_color_override("font_color", Color(0.0, 0.95, 1.0, 1.0))
+		"gadget":
+			popup.add_theme_color_override("font_color", Color(1.0, 0.85, 0.2, 1.0))
+		"dodge":
+			popup.add_theme_color_override("font_color", Color(0.35, 1.0, 0.45, 1.0))
+		_:
+			popup.add_theme_color_override("font_color", Color.WHITE)
+
+	ui_parent.add_child(popup)
+
+	var start_x: float = score_label.position.x + score_label.get_combined_minimum_size().x + 14.0
+	var start_y: float = score_label.position.y + 2.0
+	popup.position = Vector2(start_x, start_y)
+
+	# Push any still-fading popups rightward so rapid dodges + pickups never overlap
+	var next_x: float = start_x + popup.get_combined_minimum_size().x + 12.0
+	for i in range(_active_score_popups.size() - 1, -1, -1):
+		var existing = _active_score_popups[i]
+		if not is_instance_valid(existing):
+			_active_score_popups.remove_at(i)
+		else:
+			if existing.position.x < next_x:
+				existing.position.x = next_x
+			next_x = existing.position.x + existing.get_combined_minimum_size().x + 12.0
+
+	_active_score_popups.append(popup)
+
+	var tween := create_tween().set_parallel(true)
+	tween.tween_property(popup, "position:y", start_y - 14.0, 0.85).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(popup, "modulate:a", 0.0, 0.60).set_delay(0.25)
+	tween.chain().tween_callback(func():
+		_active_score_popups.erase(popup)
+		if is_instance_valid(popup):
+			popup.queue_free()
+	)

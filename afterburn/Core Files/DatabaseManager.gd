@@ -1,6 +1,9 @@
 ## Singleton database manager handling real-time run telemetry, score calculations, SQLite data persistence, store unlocks, and aggregate lifetime analytics.
 extends Node
 
+## Emitted when points are awarded from dodges, crystals, or gadgets.
+signal points_awarded(points: int, source: String)
+
 ## SQLite database instance reference.
 var db: SQLite
 
@@ -261,18 +264,23 @@ func add_dodge(dodge_type: String = "", points: int = 100) -> void:
 		jump_obstacle += 1
 	elif dodge_type == "slide":
 		slide_obstacle += 1
+	if points > 0:
+		points_awarded.emit(points, "dodge")
 
 
 ## Logs collected power crystals and updates crystal score total.
 func add_crystal() -> void:
 	crystal_score += CRYSTAL_POINTS
 	power_crystals += 1
+	points_awarded.emit(CRYSTAL_POINTS, "crystal")
 
 
 ## Increments total gadget pickup count and updates gadget score total.
 func add_gadget(points: int = GADGET_POINTS) -> void:
 	gadget_score += points
 	gadgets += 1
+	if points > 0:
+		points_awarded.emit(points, "gadget")
 
 
 ## Returns total combined score across movement distance, dodges, crystals, and gadgets.
