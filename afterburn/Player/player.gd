@@ -5,17 +5,17 @@ signal sliding # A signal for when sliding
 signal dashing # A signal for when dashing
 
 # Nodes of note
-@onready var camera: Camera3D = $Body/Camera3D # The camera
-@onready var score_label: Label = $Body/UI/ScoreLabel # The label which shows the score
-@onready var row_squares: Node2D = $Body/UI/Row_Squares # The parent node of the row indicators
-@onready var body: CharacterBody3D = $Body # The body of the player
-@onready var collision_shape: CollisionShape3D = $Body/CollisionShape3D
-@onready var invincible_indicator: MeshInstance2D = $"Body/UI/Invincible indicator" # An inidicator for when invincible
-@onready var power_meter: ProgressBar = $"Body/UI/Power Meter" # The meter that shows the power
-@onready var speed_label: Label = $Body/UI/SpeedLabel # The label that shows the speed
-@onready var animation_player: AnimationPlayer = $Body/AnimationPlayer # The animation player
-@onready var model: Node3D = get_node_or_null("Body/Main Character Placeholder")
-@onready var afterburner: GPUParticles3D = $Body/FireParticles/GPUParticles3D
+@export var camera: Camera3D
+@export var score_label: Label
+@export var row_squares: Node2D
+@export var body: CharacterBody3D
+@export var collision_shape: CollisionShape3D
+@export var invincible_indicator: MeshInstance2D
+@export var power_meter: ProgressBar
+@export var speed_label: Label
+@export var animation_player: AnimationPlayer
+@export var model: Node3D
+@export var afterburner: GPUParticles3D
 @export var power_node: Node # The node that controls the power of the skateboard
 @export var Wall_Detection: Node3D # The script that detects when walls are hit
 @export var game_over_screen: CanvasLayer
@@ -80,7 +80,7 @@ func _ready() -> void:
 	invincible_indicator.visible = false
 	
 	# Programmatically instantiate and attach GadgetUI node to player HUD
-	var gadget_ui_script = load("res://UI/gadget_ui.gd")
+	var gadget_ui_script = load("uid://dug0uylxqjur0")
 	if gadget_ui_script and $Body/UI:
 		var gadget_ui = Node2D.new()
 		gadget_ui.set_script(gadget_ui_script)
@@ -462,7 +462,7 @@ func lose() -> void:
 	if not game_over_screen:
 		game_over_screen = get_node_or_null("../GameOverScreen")
 	if not game_over_screen:
-		var go_packed := load("res://UI/game_over_screen.tscn") as PackedScene
+		var go_packed := load("uid://cqh4amp168i0o") as PackedScene
 		if go_packed:
 			game_over_screen = go_packed.instantiate() as CanvasLayer
 			get_tree().current_scene.add_child(game_over_screen)

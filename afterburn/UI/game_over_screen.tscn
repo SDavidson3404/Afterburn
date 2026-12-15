@@ -2,8 +2,11 @@
 
 [ext_resource type="Script" uid="uid://db18b5x41fbqr" path="res://UI/game_over_screen.gd" id="1_script"]
 
-[node name="GameOverScreen" type="CanvasLayer" unique_id=236089230]
+[node name="GameOverScreen" type="CanvasLayer" unique_id=236089230 node_paths=PackedStringArray("respawn_button", "menu_button", "stats_label")]
 script = ExtResource("1_script")
+respawn_button = NodePath("Control/VBoxContainer/RespawnButton")
+menu_button = NodePath("Control/VBoxContainer/MenuButton")
+stats_label = NodePath("Control/VBoxContainer/StatsLabel")
 
 [node name="Control" type="Control" parent="." unique_id=487260527]
 layout_mode = 3

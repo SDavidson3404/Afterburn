@@ -16,9 +16,11 @@ size = Vector3(19, 15, 1)
 [sub_resource type="BoxShape3D" id="BoxShape3D_l8h54"]
 size = Vector3(6, 15, 79)
 
-[node name="StreetTemplate" type="StaticBody3D" unique_id=82585562]
+[node name="StreetTemplate" type="StaticBody3D" unique_id=82585562 node_paths=PackedStringArray("end_link", "area", "rows")]
 script = ExtResource("1_mlvgy")
-starting_street_node = null
+end_link = NodePath("EndLink")
+area = NodePath("Area3D")
+rows = NodePath("Rows")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=805161773]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -150)

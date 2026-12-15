@@ -1,14 +1,14 @@
 extends Node2D
 
-@onready var stats_label: Label = %StatsLabel
-@onready var stats_panel: PanelContainer = %StatsPanel
-@onready var leaderboard_panel: PanelContainer = $Leaderboard/LeaderboardPanel
-@onready var setting_panel: PanelContainer = $Settings/SettingPanel
-@onready var shop: CanvasLayer = $Shop
-@onready var gadget_menu: OptionButton = $Settings/SettingPanel/VBoxContainer/GadgetMenu
-@onready var scores_label: RichTextLabel = $Leaderboard/LeaderboardPanel/VBoxContainer/Scores
-@onready var res_label: Label = $Settings/SettingPanel/VBoxContainer/ResLabel
-@onready var h_slider: HSlider = $Settings/SettingPanel/VBoxContainer/HSlider
+@export var stats_label: Label
+@export var stats_panel: PanelContainer
+@export var leaderboard_panel: PanelContainer
+@export var setting_panel: PanelContainer
+@export var shop: CanvasLayer
+@export var gadget_menu: OptionButton
+@export var scores_label: RichTextLabel
+@export var res_label: Label
+@export var h_slider: HSlider
 var reset_unlocks_button: Button = null
 var reset_confirm_layer: CanvasLayer = null
 var how_to_play_layer: CanvasLayer = null
@@ -100,7 +100,7 @@ func _update_lifetime_stats_display() -> void:
 
 
 func _on_start_game_pressed() -> void:
-	get_tree().change_scene_to_file("res://Core Files/testing_ground.tscn")
+	get_tree().change_scene_to_file("uid://grj0ewj21oh0")
 
 
 func _on_leaderboard_pressed() -> void:

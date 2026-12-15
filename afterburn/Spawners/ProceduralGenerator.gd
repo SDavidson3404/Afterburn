@@ -5,16 +5,16 @@ signal Wall_Hit # A signal for when a wall is hit
 # ------- Scenes to be loaded -------
 
 # Road scenes
-const STREET_TEMPLATE1 = preload("res://Streets/street_template.tscn") # Road 1 Scene
+const STREET_TEMPLATE1 = preload("uid://bfyf2n3db7drf") # Road 1 Scene
 
 # Side thing scenes
-const BUILDING1 = preload("res://Streets/Building.tscn") # Building 1 Scene
-const SIDE_ROAD = preload("res://Streets/side_street.tscn") # Side Roads
+const BUILDING1 = preload("uid://cgotddx0tfuk5") # Building 1 Scene
+const SIDE_ROAD = preload("uid://2jqele31347i") # Side Roads
 
 # Obstacle scenes
-const JUMP_OBSTACLE = preload("res://Obstacles/Testing_Beam.tscn") # An obstacle to jump over
-const WALL = preload("res://Obstacles/Wall.tscn") # A wall you cannot jump over
-const SLIDE_BEAM = preload("res://Obstacles/Sliding_Beam.tscn") # A beam you must slide under
+const JUMP_OBSTACLE = preload("uid://djqnjrko7x4rj") # An obstacle to jump over
+const WALL = preload("uid://cvfh8d452e1gd") # A wall you cannot jump over
+const SLIDE_BEAM = preload("uid://sw4x7xiwxjtq") # A beam you must slide under
 
 # ------- VARIABLES -------
 

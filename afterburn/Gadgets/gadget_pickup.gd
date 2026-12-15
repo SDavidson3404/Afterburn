@@ -13,12 +13,12 @@ enum GadgetType { RANDOM, PULSE_WAVE, MAGNET, POWER_ARMOR, HOVERBOARD, OVERDRIVE
 @export var point_value: int = 1000
 
 # Gadget Models
-@onready var placeholder_gadget: Node3D = $"Placeholder Gadget"
-@onready var magnet: Node3D = $Magnet
-@onready var overdriven_rocket: Node3D = $OverdrivenRocket
-@onready var power_armor: Node3D = $PowerArmor
-@onready var pulse_wave: Node3D = $PulseWave
-@onready var hoverboard: Node3D = $Hoverboard
+@export var placeholder_gadget: Node3D
+@export var magnet: Node3D
+@export var overdriven_rocket: Node3D
+@export var power_armor: Node3D
+@export var pulse_wave: Node3D
+@export var hoverboard: Node3D
 
 ## Guard flag preventing duplicate pickup activations within the same frame.
 var _is_collected: bool = false

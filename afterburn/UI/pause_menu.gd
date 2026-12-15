@@ -8,10 +8,10 @@ extends CanvasLayer
 ## Reference to the main LoadoutUI control node.
 @export var loadout_ui: Control
 
-@onready var pause_panel: PanelContainer = $Control/PausePanel
-@onready var resume_button: Button = $Control/PausePanel/VBoxContainer/ResumeButton
-@onready var exit_button: Button = $Control/PausePanel/VBoxContainer/ExitButton
-@onready var countdown_label: Label = $Control/CountdownLabel
+@export var pause_panel: PanelContainer
+@export var resume_button: Button
+@export var exit_button: Button
+@export var countdown_label: Label
 
 # Confirmation panel controls
 var confirm_panel: PanelContainer
@@ -172,7 +172,7 @@ func _on_confirm_yes_pressed() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 	# Reload scene to reset world position, procedural track generator, and display Main Menu
-	get_tree().change_scene_to_file("res://Menus/main_menu.tscn")
+	get_tree().change_scene_to_file("uid://lipxi2n8t1a2")
 
 
 ## Hides menu controls and starts the 1-second millisecond countdown.
