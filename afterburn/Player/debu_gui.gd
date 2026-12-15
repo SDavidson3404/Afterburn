@@ -1,5 +1,6 @@
 extends Control
 
+@onready var vbox: VBoxContainer = $VBoxContainer
 @onready var fps: Label = $VBoxContainer/FPS
 @onready var version: Label = $VBoxContainer/Version
 
@@ -10,6 +11,16 @@ var _low_fps_timer: float = 0.0
 
 func _ready() -> void:
 	version.text = ("Version: " + ProjectSettings.get_setting("application/config/version"))
+	_position_bottom_left()
+	get_viewport().size_changed.connect(_position_bottom_left)
+
+## Keeps the FPS and Version readout tucked into the bottom-left corner
+func _position_bottom_left() -> void:
+	if not vbox:
+		return
+	var viewport_size: Vector2 = get_viewport().get_visible_rect().size
+	var box_height: float = vbox.get_combined_minimum_size().y
+	vbox.position = Vector2(10.0, viewport_size.y - box_height - 8.0)
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:

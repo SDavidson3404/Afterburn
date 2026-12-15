@@ -9,6 +9,9 @@ enum GadgetType { RANDOM, PULSE_WAVE, MAGNET, POWER_ARMOR, HOVERBOARD, OVERDRIVE
 ## The specific gadget type this node represents. Defaults to RANDOM for procedural spawns.
 @export var gadget_type: GadgetType = GadgetType.RANDOM
 
+## Score points awarded when this gadget pickup is collected.
+@export var point_value: int = 1000
+
 # Gadget Models
 @onready var placeholder_gadget: Node3D = $"Placeholder Gadget"
 @onready var magnet: Node3D = $Magnet
@@ -95,19 +98,15 @@ func _on_body_entered(body: Node3D) -> void:
 	var player_node: Node3D = body if body is Player else body.get_parent() as Node3D
 	if player_node and player_node.is_in_group("Player"):
 		_is_collected = true
-		
-		var gadget_name_str: String = TYPE_TO_ID.get(gadget_type, "gadget").replace("_", " ").capitalize()
-		
-		# If tagged by spawner, forward to gadget_spawn to print elapsed time and reset timer
+
+		# If tagged by spawner, forward to gadget_spawn to reset spawn timer
 		var spawner = get_meta("spawner") if has_meta("spawner") else null
 		if is_instance_valid(spawner) and spawner.has_method("on_gadget_collected"):
-			spawner.on_gadget_collected(self, gadget_name_str)
-		else:
-			print("[ITEM PICKUP] Collected ", gadget_name_str, " Pickup at position: ", global_position)
-		
+			spawner.on_gadget_collected()
+
 		_trigger_pickup_effect(player_node)
 		if get_node_or_null("/root/DatabaseManager"):
-			DatabaseManager.add_gadget()
+			DatabaseManager.add_gadget(point_value)
 		queue_free()
 
 

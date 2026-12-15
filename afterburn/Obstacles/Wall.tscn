@@ -1,9 +1,7 @@
 [gd_scene format=3 uid="uid://cvfh8d452e1gd"]
 
 [ext_resource type="Script" uid="uid://dqg6mc2gc5tsw" path="res://Obstacles/Obstacle.gd" id="1_2cro7"]
-
-[sub_resource type="BoxMesh" id="BoxMesh_r8tgl"]
-size = Vector3(3, 8, 3)
+[ext_resource type="PackedScene" uid="uid://7x7wnry7kjpb" path="res://Models/New Models/Wall_Beam.blend" id="2_anmgp"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_fnnny"]
 size = Vector3(3, 8, 3)
@@ -12,10 +10,21 @@ size = Vector3(3, 8, 3)
 script = ExtResource("1_2cro7")
 possible_main_rows = Array[int]([1, 2, 3, 4, 5])
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1460503124]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
-mesh = SubResource("BoxMesh_r8tgl")
-
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1925201425]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 shape = SubResource("BoxShape3D_fnnny")
+
+[node name="Wall_Beam" parent="." unique_id=333428415 instance=ExtResource("2_anmgp")]
+transform = Transform3D(-2.1855694e-08, -0.5, 2.1855694e-08, 0, -2.1855694e-08, -0.5, 0.5, -2.1855694e-08, 9.553427e-16, 0.021510601, 3.9217453, -0.25576782)
+
+[node name="SpotLight3D" type="SpotLight3D" parent="Wall_Beam" unique_id=148659419]
+transform = Transform3D(-4.3711392e-08, -4.371139e-08, -1, 4.371139e-08, 1, -4.3711392e-08, 1, -4.3711392e-08, -4.371139e-08, 3.0603862, 2.1782134e-07, 4.9831715)
+light_energy = 0.525
+spot_range = 5.892991
+spot_angle = 50.19218
+
+[node name="SpotLight3D2" type="SpotLight3D" parent="Wall_Beam" unique_id=1648634443]
+transform = Transform3D(-4.3711392e-08, -4.371139e-08, -1, 4.371139e-08, 1, -4.3711392e-08, 1, -4.3711392e-08, -4.371139e-08, 3.0603862, -1.3232957e-07, -3.0273476)
+light_energy = 0.366
+spot_range = 4.157184
+spot_angle = 50.19218

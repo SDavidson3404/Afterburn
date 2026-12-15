@@ -204,7 +204,11 @@ func _on_obstacle_body_entered(body: Node3D, obstacle: Obstacle) -> void:
 			if row_ref.get_meta("hit", false):
 				return
 			row_ref.set_meta("hit", true)
-			
+
+		if obstacle and obstacle.has_method("mark_hit"):
+			if not power or not power.get("is_invincible"):
+				obstacle.mark_hit()
+
 		if player and player.has_method("cancel_dodge_maneuver"):
 			player.cancel_dodge_maneuver()
 		power.obstacle_hit()

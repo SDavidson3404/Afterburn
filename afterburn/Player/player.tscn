@@ -189,34 +189,34 @@ fill_mode = 3
 show_percentage = false
 
 [node name="Row_Squares" type="Node2D" parent="Body/UI" unique_id=893208432]
+position = Vector2(576, 620)
 
 [node name="Row1" type="MeshInstance2D" parent="Body/UI/Row_Squares" unique_id=1916899024]
 modulate = Color(0, 0, 0, 1)
-position = Vector2(448, 625)
+position = Vector2(-104, 0)
 scale = Vector2(48, 4)
 mesh = SubResource("BoxMesh_jp6wc")
 
 [node name="Row2" type="MeshInstance2D" parent="Body/UI/Row_Squares" unique_id=1579182820]
 modulate = Color(0, 0, 0, 1)
-position = Vector2(501, 625)
+position = Vector2(-52, 0)
 scale = Vector2(48, 4)
 mesh = SubResource("BoxMesh_jp6wc")
 
 [node name="Row3" type="MeshInstance2D" parent="Body/UI/Row_Squares" unique_id=210266865]
 modulate = Color(0, 0, 0, 1)
-position = Vector2(551.99994, 625)
 scale = Vector2(48, 4)
 mesh = SubResource("BoxMesh_jp6wc")
 
 [node name="Row4" type="MeshInstance2D" parent="Body/UI/Row_Squares" unique_id=833332831]
 modulate = Color(0, 0, 0, 1)
-position = Vector2(604, 625)
+position = Vector2(52, 0)
 scale = Vector2(48, 4)
 mesh = SubResource("BoxMesh_jp6wc")
 
 [node name="Row5" type="MeshInstance2D" parent="Body/UI/Row_Squares" unique_id=1275927668]
 modulate = Color(0, 0, 0, 1)
-position = Vector2(655, 625)
+position = Vector2(104, 0)
 scale = Vector2(48, 4)
 mesh = SubResource("BoxMesh_jp6wc")
 
@@ -236,18 +236,20 @@ offset_bottom = 40.0
 script = ExtResource("3_btcbx")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="Body/DEBUGui" unique_id=614598089]
+modulate = Color(1, 1, 1, 0.45)
 layout_mode = 0
-offset_left = 6.0
-offset_top = 561.0
-offset_right = 255.0
-offset_bottom = 1096.0
+offset_left = 10.0
+offset_top = 598.0
+offset_right = 200.0
+offset_bottom = 642.0
+theme_override_constants/separation = 0
 
 [node name="FPS" type="Label" parent="Body/DEBUGui/VBoxContainer" unique_id=1625983570]
 layout_mode = 2
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 14
 text = "FPS:"
 
 [node name="Version" type="Label" parent="Body/DEBUGui/VBoxContainer" unique_id=2074832628]
 layout_mode = 2
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 14
 text = "Version:"

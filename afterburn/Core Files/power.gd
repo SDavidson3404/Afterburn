@@ -71,14 +71,15 @@ var overdrive_surge_damage_multiplier: float = 1.0
 # Cooldown tracking variables
 var gadget_cooldown_progress: float = 0.0
 var is_gadget_ready: bool = true
+var gadget_crystals_collected: int = 0
 
-## Overdriven Rocket state flags (overdrive_rocket_max_duration represents 50 fuel units)
+## Overdriven Rocket state flags (overdrive_rocket_max_duration represents 25 fuel units)
 var has_overdriven_rocket: bool = false
 var is_overdrive_surge: bool = false
 var overdrive_surge_health: float = 0.0
 var is_overcharged: bool = false
 var overdrive_rocket_timer: float = 0.0
-var overdrive_rocket_max_duration: float = 50.0
+var overdrive_rocket_max_duration: float = 25.0
 var overdrive_rocket_timers: Array[float] = []
 
 # Armor interception registry and runtime state trackers
@@ -91,6 +92,9 @@ var is_run_active: bool = false
 var is_coasting: bool = false
 var is_invincible: bool = false
 var invincibility_timer: float = 0.0
+const INVINCIBILITY_END_SPEED_RATIO: float = 0.80
+var invincibility_max_duration: float = 3.0
+var invincibility_start_ratio: float = 0.0
 var speed_recovery_timer: float = 0.0
 
 
@@ -129,11 +133,13 @@ func start_run() -> void:
 	is_coasting = false
 	is_invincible = false
 	invincibility_timer = 0.0
+	invincibility_start_ratio = 0.0
 	speed_recovery_timer = 0.0
 	
 	# Apply loadout handicaps and initialize cooldown state if a gadget is equipped
 	if selected_gadget:
 		selected_gadget.apply_loadout_nerf(self)
+		gadget_crystals_collected = 0
 		gadget_cooldown_progress = 0.0
 		is_gadget_ready = true
 		gadget_cooldown_changed.emit(0.0, true)
@@ -159,7 +165,7 @@ func _process(delta: float) -> void:
 	# Process invincibility expiration and speed catch-up logic
 	if is_invincible:
 		var speed_ratio: float = current_speed / target_speed if target_speed > 0.0 else 1.0
-		if speed_ratio >= 0.80:
+		if speed_ratio >= INVINCIBILITY_END_SPEED_RATIO:
 			_set_invincible(false)
 		else:
 			invincibility_timer -= delta
@@ -193,32 +199,21 @@ func _process(delta: float) -> void:
 		current_speed = move_toward(current_speed, max_speed, 50.0 * delta)
 	
 	else:
-		if is_overcharged:
-			# Drain the active rocket timer at the front of the queue
-			var active_drain: float = power_drain_rate * passive_drain_multiplier
-			if not overdrive_rocket_timers.is_empty():
-				overdrive_rocket_timers[0] = maxf(0.0, overdrive_rocket_timers[0] - (active_drain * delta))
-				overdrive_rocket_timer = overdrive_rocket_timers[0]
-				
-				# Pop depleted rocket stack and advance to the next queued stack
-				if overdrive_rocket_timers[0] <= 0.0:
-					overdrive_rocket_timers.pop_front()
-					if overdrive_rocket_timers.is_empty():
-						is_overcharged = false
-						overdrive_rocket_timer = 0.0
-					else:
-						overdrive_rocket_timer = overdrive_rocket_timers[0]
-			else:
-				is_overcharged = false
-				overdrive_rocket_timer = 0.0
-		else:
-			if not was_invincible_this_frame:
-				var active_drain: float = power_drain_rate * passive_drain_multiplier
-				current_power = maxf(0.0, current_power - (active_drain * delta))
+		if not was_invincible_this_frame:
+			var drain_amount: float = power_drain_rate * passive_drain_multiplier * delta
+
+			# Drain main suit power first, then spill any overflow into Overdriven Rocket stacks
+			if current_power > 0.0:
+				var previous_power: float = current_power
+				current_power = maxf(0.0, current_power - drain_amount)
+				drain_amount = maxf(0.0, drain_amount - previous_power)
 				power_changed.emit(current_power, max_power)
-				
-				if current_power <= 0.0:
-					_handle_zero_power()
+
+			if drain_amount > 0.0 and is_overcharged:
+				_drain_overdrive_stacks(drain_amount)
+
+			if current_power <= 0.0 and not is_overcharged:
+				_handle_zero_power()
 		
 		# Catch-up acceleration logic restoring player speed after obstacle collisions
 		if current_speed < target_speed:
@@ -259,7 +254,7 @@ func collect_crystal() -> void:
 	# Grant catch-up invincibility if collecting a crystal while running below target speed
 	var speed_ratio: float = current_speed / target_speed if target_speed > 0.0 else 1.0
 	if current_speed < target_speed:
-		if not has_overdriven_rocket and speed_ratio < 0.80:
+		if not has_overdriven_rocket and speed_ratio < INVINCIBILITY_END_SPEED_RATIO:
 			_set_invincible(true, crystal_invincibility_duration)
 		else:
 			_set_invincible(false)
@@ -275,7 +270,8 @@ func collect_crystal() -> void:
 		if _is_selected_gadget_active():
 			return
 
-		reduce_gadget_cooldown(1.0 / maxf(1.0, float(selected_gadget.cooldown_crystals_required)))
+		gadget_crystals_collected += 1
+		_refresh_gadget_cooldown()
 
 
 ## Polymorphic helper querying whether the equipped gadget currently has an active state/buff.
@@ -293,9 +289,11 @@ func _is_selected_gadget_active() -> bool:
 		"power_armor":
 			return active_armor_layers.size() > 0
 		"hoverboard":
-			return player != null and player.has_node("HoverboardInstance")
+			var hover = player.get_node_or_null("HoverboardInstance") if player else null
+			return hover != null and not hover.is_queued_for_deletion()
 		"magnet":
-			return player != null and player.has_node("MagnetInstance")
+			var mag = player.get_node_or_null("MagnetInstance") if player else null
+			return mag != null and not mag.is_queued_for_deletion()
 			
 	return false
 
@@ -304,22 +302,35 @@ func _is_selected_gadget_active() -> bool:
 func _set_invincible(enabled: bool, duration: float = 0.0) -> void:
 	is_invincible = enabled
 	invincibility_timer = duration if enabled else 0.0
+	if enabled:
+		invincibility_max_duration = maxf(0.001, duration)
+		invincibility_start_ratio = current_speed / target_speed if target_speed > 0.0 else 0.0
+	else:
+		invincibility_start_ratio = 0.0
 	invincibility_changed.emit(enabled)
+
+
+## Returns remaining invincibility progress (1.0 -> 0.0) synced to the 80% target speed cutoff and timer cap.
+func get_invincibility_remaining_ratio() -> float:
+	if not is_invincible:
+		return 0.0
+	var speed_ratio: float = current_speed / target_speed if target_speed > 0.0 else 1.0
+	var speed_span: float = maxf(0.001, INVINCIBILITY_END_SPEED_RATIO - invincibility_start_ratio)
+	var speed_remaining: float = clampf((INVINCIBILITY_END_SPEED_RATIO - speed_ratio) / speed_span, 0.0, 1.0)
+	var timer_remaining: float = clampf(invincibility_timer / maxf(0.001, invincibility_max_duration), 0.0, 1.0)
+	return minf(speed_remaining, timer_remaining)
 
 
 ## Handles zero-power fuel exhaustion, triggering either Overdrive Surge or standard coasting.
 func _handle_zero_power() -> void:
 	if has_overdriven_rocket:
 		if not is_overdrive_surge:
-			print("[POWER EXHAUSTED] Suit fuel depleted! Initiating OVERDRIVE SURGE!")
 			is_overdrive_surge = true
 			overdrive_surge_health = overdrive_surge_max_health
 			overdrive_surge_changed.emit(true, overdrive_surge_health, overdrive_surge_max_health)
 		if player and player.current_speed > current_speed:
 			current_speed = player.current_speed
 	else:
-		if not is_coasting:
-			print("[POWER EXHAUSTED] Suit fuel depleted! Starting COASTING deceleration...")
 		is_coasting = true
 
 
@@ -332,6 +343,39 @@ func reduce_gadget_cooldown(amount: float) -> void:
 	gadget_cooldown_changed.emit(gadget_cooldown_progress, is_gadget_ready)
 
 
+## Returns the current crystal requirement for the equipped gadget.
+func _get_selected_gadget_crystals_required() -> int:
+	if not selected_gadget:
+		return 1
+	if selected_gadget.has_method("get_cooldown_crystals_required"):
+		return max(1, selected_gadget.get_cooldown_crystals_required(self))
+	return max(1, selected_gadget.cooldown_crystals_required)
+
+
+## Recalculates cooldown progress from collected crystals against the current requirement.
+func _refresh_gadget_cooldown() -> void:
+	if not is_run_active or not selected_gadget or is_gadget_ready:
+		return
+	var required: int = _get_selected_gadget_crystals_required()
+	if gadget_crystals_collected >= required:
+		is_gadget_ready = true
+		gadget_cooldown_progress = 0.0
+	else:
+		is_gadget_ready = false
+		gadget_cooldown_progress = clampf(1.0 - (float(gadget_crystals_collected) / float(required)), 0.0, 1.0)
+	gadget_cooldown_changed.emit(gadget_cooldown_progress, is_gadget_ready)
+
+
+## Refunds leftover charges back to the selected loadout gadget once an overriding pickup depletes.
+func refund_gadget_charges(gadget_id: String, charges: int) -> void:
+	if not is_run_active or charges <= 0 or not selected_gadget:
+		return
+	if selected_gadget.gadget_id != gadget_id:
+		return
+	gadget_crystals_collected += charges
+	_refresh_gadget_cooldown()
+
+
 ## Polymorphically triggers equipped gadget active power if ready and sets initial cooldown state.
 func try_use_loadout_gadget() -> void:
 	if not selected_gadget or not is_run_active or not player:
@@ -339,39 +383,31 @@ func try_use_loadout_gadget() -> void:
 
 	# Prevent activation if armor or pickup instance of the same gadget is currently active
 	if _is_selected_gadget_active():
-		print("[GADGET BLOCKED] Cannot activate selected gadget while an instance of ", selected_gadget.gadget_name, " is active.")
 		return
 
-	# Special partial-activation logic for Power Armor
-	if selected_gadget.gadget_id == "power_armor":
-		var recharges: int = 6 if is_gadget_ready else clampi(int(round((1.0 - gadget_cooldown_progress) * 6.0)), 0, 6)
-		if recharges < 2:
-			print("[GADGET BLOCKED] Power Armor requires at least 2/6 recharge to activate (Current: ", recharges, "/6).")
+	# Partial-activation logic for Magnet (5), Hoverboard (5), and Power Armor (4)
+	if selected_gadget.gadget_id in ["magnet", "hoverboard", "power_armor"]:
+		var max_charges: int = max(1, selected_gadget.cooldown_crystals_required)
+		var current_charges: int = max_charges if is_gadget_ready else clampi(int(round((1.0 - gadget_cooldown_progress) * float(max_charges))), 0, max_charges)
+		if current_charges < 1:
 			return
 
-		@warning_ignore("integer_division")
-		var hits_to_grant: int = recharges / 2
-		var recharges_consumed: int = hits_to_grant * 2
-		var remaining_recharges: int = recharges - recharges_consumed
+		selected_gadget.activate_ability(player, self, true, current_charges)
 
-		print("[GADGET ACTIVATED] Power Armor activated with ", recharges, "/6 recharge! Hits granted: ", hits_to_grant, " | Subtracted: ", recharges_consumed, " | Remaining: ", remaining_recharges, "/6")
-		selected_gadget.activate_ability(player, self, true, hits_to_grant)
-
-		gadget_cooldown_progress = 1.0 - (float(remaining_recharges) / 6.0)
-		is_gadget_ready = (remaining_recharges == 6)
-		gadget_cooldown_changed.emit(gadget_cooldown_progress, is_gadget_ready)
+		is_gadget_ready = false
+		gadget_crystals_collected = 0
+		gadget_cooldown_progress = 1.0
+		gadget_cooldown_changed.emit(1.0, false)
 		return
 
 	# Standard gadget activation (requires full cooldown readiness)
 	if not is_gadget_ready:
 		return
 
-	var gadget_display_name: String = selected_gadget.gadget_name if "gadget_name" in selected_gadget else "Gadget"
-	print("[GADGET ACTIVATED] Activated selected loadout gadget: ", gadget_display_name)
-
 	selected_gadget.activate_ability(player, self, true)
 
 	is_gadget_ready = false
+	gadget_crystals_collected = 0
 	gadget_cooldown_progress = 1.0
 	gadget_cooldown_changed.emit(1.0, false)
 
@@ -381,7 +417,6 @@ func activate_overdrive_rocket() -> void:
 	is_overcharged = true
 	overdrive_rocket_timers.append(overdrive_rocket_max_duration)
 	overdrive_rocket_timer = overdrive_rocket_timers[0]
-	print("[OVERDRIVE ROCKET] Rocket added! Active stacks: ", overdrive_rocket_timers.size())
 
 	if is_overdrive_surge or is_coasting:
 		var was_surge: bool = is_overdrive_surge
@@ -394,6 +429,9 @@ func activate_overdrive_rocket() -> void:
 			speed_recovery_timer = crystal_invincibility_duration
 			
 	power_changed.emit(current_power, max_power)
+	
+	if selected_gadget and selected_gadget.gadget_id == "overdriven_rocket":
+		_refresh_gadget_cooldown()
 
 
 ## Returns true if current forward speed matches current target speed threshold.
@@ -423,6 +461,31 @@ func unregister_armor_layer(armor_node: Node) -> void:
 	active_armor_layers.erase(armor_node)
 
 
+## Drains the given fuel or damage amount across active Overdriven Rocket stacks.
+## Returns any remaining amount left unabsorbed after all stacks deplete.
+func _drain_overdrive_stacks(amount: float) -> float:
+	var remaining: float = amount
+	var previous_count: int = overdrive_rocket_timers.size()
+	while remaining > 0.0 and not overdrive_rocket_timers.is_empty():
+		if overdrive_rocket_timers[0] > remaining:
+			overdrive_rocket_timers[0] -= remaining
+			remaining = 0.0
+		else:
+			remaining -= overdrive_rocket_timers[0]
+			overdrive_rocket_timers.pop_front()
+
+	if overdrive_rocket_timers.is_empty():
+		is_overcharged = false
+		overdrive_rocket_timer = 0.0
+	else:
+		overdrive_rocket_timer = overdrive_rocket_timers[0]
+
+	if overdrive_rocket_timers.size() != previous_count and selected_gadget and selected_gadget.gadget_id == "overdriven_rocket":
+		_refresh_gadget_cooldown()
+
+	return remaining
+
+
 ## Intercepts collision damage through active armor, overdrive rocket stacks, or suit power meter.
 func obstacle_hit(damage: float = 25.0) -> void:
 	if not is_run_active or is_invincible:
@@ -430,75 +493,70 @@ func obstacle_hit(damage: float = 25.0) -> void:
 
 	# Intercept hit if Power Armor shield layer is active
 	if active_armor_layers.size() > 0:
-		var armor = active_armor_layers[0]
-		var broke: bool = armor.absorb_hit()
-		if broke:
-			print("[OBSTACLE HIT] Power Armor absorbed hit and BROKE!")
-		else:
-			print("[OBSTACLE HIT] Power Armor absorbed hit! Hits remaining: ", armor.hits_remaining)
+		active_armor_layers[0].absorb_hit()
 		return
 		
-	# Overdrive Surge reduces skateboard health by 10% per hit (4% with Hoverboard active)
+	# Overdrive Surge reduces skateboard health by 10% per hit (6% with Hoverboard active)
 	if is_overdrive_surge:
 		var surge_damage: float = overdrive_surge_hit_damage * obstacle_damage_multiplier * overdrive_surge_damage_multiplier
 		overdrive_surge_health = maxf(0.0, overdrive_surge_health - surge_damage)
 		if overdrive_surge_health <= 0.001:
 			overdrive_surge_health = 0.0
 		overdrive_surge_changed.emit(true, overdrive_surge_health, overdrive_surge_max_health)
-		print("[OBSTACLE HIT] Overdrive Surge hit! Damage: ", "%.1f" % surge_damage, "% | Remaining Health: ", "%.1f" % overdrive_surge_health, "/", "%.1f" % overdrive_surge_max_health)
 		if overdrive_surge_health <= 0.0:
-			print("[OBSTACLE HIT] Overdrive Surge integrity depleted! Game Over.")
 			end_run()
 		return
 
-	# Coasting collision reduces speed by 50% of current_speed (min 20 m/s), scaled to 40% when Hoverboard is active
+	# Coasting collision reduces speed by 50% of current_speed (min 20 m/s), scaled to 80% when Hoverboard is active
 	if is_coasting:
-		var speed_loss: float = maxf(current_speed * coasting_crash_speed_percent, coasting_crash_min_speed_loss) * obstacle_damage_multiplier * coasting_crash_multiplier
+		var speed_loss: float = maxf(current_speed * coasting_crash_speed_percent, coasting_crash_min_speed_loss) * coasting_crash_multiplier
 		current_speed = maxf(0.0, current_speed - speed_loss)
 
 		# Apply the slowdown immediately to the player body so high-speed impacts don't lag behind
 		if player:
 			player.dash_decel_rate = 0.0
+			player.is_currently_dashing = false
 			player.current_speed = current_speed
 			if player.body:
 				player.body.velocity.z = -current_speed
 
-		print("[OBSTACLE HIT] Coasting collision! Speed lost: ", "%.1f" % speed_loss, " m/s | Remaining Speed: ", "%.1f" % current_speed, " m/s")
 		if current_speed <= 0.0:
 			end_run()
 		return
 	
 	var total_damage: float = damage * obstacle_damage_multiplier
+	var remaining_damage: float = total_damage
 
-	# Deduct damage from overcharged rocket stacks before affecting suit power
-	if is_overcharged and not overdrive_rocket_timers.is_empty():
-		var remaining_damage: float = total_damage
-		while remaining_damage > 0.0 and not overdrive_rocket_timers.is_empty():
-			if overdrive_rocket_timers[0] > remaining_damage:
-				overdrive_rocket_timers[0] -= remaining_damage
-				remaining_damage = 0.0
-			else:
-				remaining_damage -= overdrive_rocket_timers[0]
-				overdrive_rocket_timers.pop_front()
-		
-		if overdrive_rocket_timers.is_empty():
-			is_overcharged = false
-			overdrive_rocket_timer = 0.0
-			print("[OBSTACLE HIT] Rocket Overcharge shield depleted by obstacle hit!")
-		else:
-			overdrive_rocket_timer = overdrive_rocket_timers[0]
-			print("[OBSTACLE HIT] Rocket Overcharge absorbed hit! Remaining fuel timer: ", "%.1f" % overdrive_rocket_timer, "s")
-		
-		if remaining_damage <= 0.0:
-			return
-		else:
-			total_damage = remaining_damage
+	# Deduct damage from main suit power first
+	if current_power > 0.0:
+		var absorbed_by_main: float = minf(current_power, remaining_damage)
+		current_power = maxf(0.0, current_power - absorbed_by_main)
+		remaining_damage -= absorbed_by_main
+		power_changed.emit(current_power, max_power)
 
-	current_power = maxf(0.0, current_power - total_damage)
-	print("[OBSTACLE HIT] Hit obstacle! Damage taken: ", "%.1f" % total_damage, " | Remaining Power: ", "%.1f" % current_power)
-	
-	power_changed.emit(current_power, max_power)
-	if current_power <= 0.0:
+	# Spill any leftover damage into Overdriven Rocket stacks
+	if remaining_damage > 0.0 and is_overcharged:
+		remaining_damage = _drain_overdrive_stacks(remaining_damage)
+
+	if current_power <= 0.0 and not is_overcharged:
+		# Apply proportional speed loss for any unabsorbed damage past zero power (max 50%, or 40% with Hoverboard)
+		if not has_overdriven_rocket and remaining_damage > 0.0:
+			var overflow_ratio: float = clampf(remaining_damage / maxf(total_damage, 0.001), 0.0, 1.0)
+			var speed_loss: float = current_speed * coasting_crash_speed_percent * overflow_ratio * coasting_crash_multiplier
+			current_speed = maxf(0.0, current_speed - speed_loss)
+
+			# Apply the slowdown immediately to the player body
+			if player:
+				player.dash_decel_rate = 0.0
+				player.is_currently_dashing = false
+				player.current_speed = current_speed
+				if player.body:
+					player.body.velocity.z = -current_speed
+
+			if current_speed <= 0.0:
+				end_run()
+				return
+
 		_handle_zero_power()
 
 
@@ -524,10 +582,29 @@ func end_run(emit_game_over: bool = true) -> void:
 		game_over_triggered.emit()
 
 
+## Returns a 0.0 -> 1.0 scale factor for dash cost and return duration.
+## Full (1.0) at or below half of max_speed; decreases linearly to 0.0 at max_speed.
+func get_dash_scale(multiplier: float = 2.0) -> float:
+	if multiplier <= 1.0 or max_speed <= 0.0:
+		return 0.0
+	var half_max: float = max_speed / multiplier
+	if current_speed <= half_max:
+		return 1.0
+	return clampf((max_speed - current_speed) / maxf(max_speed - half_max, 0.001), 0.0, 1.0)
+
+
+## Returns the suit power required to dash at the current speed.
+func get_effective_dash_cost(multiplier: float = 2.0) -> float:
+	return float(dash_cost) * get_dash_scale(multiplier)
+
+
 ## Power drain callback invoked when player dashes.
-func dash():
-	current_power = clampf(current_power - dash_cost, 0.0, max_power)
-	print("[PLAYER DASH] Dash executed! Remaining Power: ", "%.1f" % current_power)
+func dash() -> void:
+	var mult: float = player.dash_multiplier if player else 2.0
+	var effective_cost: float = get_effective_dash_cost(mult)
+	if effective_cost <= 0.0:
+		return
+	current_power = clampf(current_power - effective_cost, 0.0, max_power)
 	power_changed.emit(current_power, max_power)
 	if current_power <= 0.0 and not is_overcharged:
 		_handle_zero_power()
