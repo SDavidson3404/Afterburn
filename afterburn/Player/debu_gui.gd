@@ -1,8 +1,8 @@
 extends Control
 
-@onready var vbox: VBoxContainer = $VBoxContainer
-@onready var fps: Label = $VBoxContainer/FPS
-@onready var version: Label = $VBoxContainer/Version
+@export var vbox: VBoxContainer
+@export var fps: Label
+@export var version: Label
 
 const MIN_FPS_THRESHOLD: float = 60.0
 const LOG_COOLDOWN: float = 1.0

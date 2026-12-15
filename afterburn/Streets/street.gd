@@ -8,9 +8,9 @@ signal entered(node_to_keep: street) # The signal that the player entered the ro
 @export var starting_street_node: bool = false # A check for if this is the starting street
 
 # Nodes
-@onready var end_link: Node3D = $EndLink
-@onready var area: Area3D = $Area3D # The area that detects if you entered the road
-@onready var rows: Node3D = $Rows # The parent node of the rows
+@export var end_link: Node3D
+@export var area: Area3D
+@export var rows: Node3D
 
 # Vars
 var collectibles: Array = [] # The array of collectibles

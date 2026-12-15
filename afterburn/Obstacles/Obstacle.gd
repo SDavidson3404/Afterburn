@@ -10,17 +10,11 @@ class_name Obstacle
 ## Applies a self-lit material to all child meshes so obstacles stay clearly visible in dim street areas.
 @export var brighten_meshes: bool = true
 @export var emission_strength: float = 0.25
-@export var obstacle_color: Color = Color(1.0, 1.0, 1.0, 1.0)
 @export var hit_color: Color = Color(1.0, 0.15, 0.15, 1.0)
 @export var hit_emission_strength: float = 0.8
 
 ## Shared material cache so spawned obstacles reuse materials instead of allocating a new one each time.
 static var _material_cache: Dictionary = {}
-
-
-func _ready() -> void:
-	if brighten_meshes:
-		_apply_material(obstacle_color, emission_strength)
 
 
 ## Turns this obstacle red when collided with by the player.

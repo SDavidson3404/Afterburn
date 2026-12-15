@@ -23,8 +23,14 @@ material = SubResource("StandardMaterial3D_r8tgl")
 radius = 0.1
 height = 0.2
 
-[node name="GadgetPickup" type="Area3D" unique_id=677913613]
+[node name="GadgetPickup" type="Area3D" unique_id=677913613 node_paths=PackedStringArray("placeholder_gadget", "magnet", "overdriven_rocket", "power_armor", "pulse_wave", "hoverboard")]
 script = ExtResource("1_m6nkf")
+placeholder_gadget = NodePath("Placeholder Gadget")
+magnet = NodePath("Magnet")
+overdriven_rocket = NodePath("OverdrivenRocket")
+power_armor = NodePath("PowerArmor")
+pulse_wave = NodePath("PulseWave")
+hoverboard = NodePath("Hoverboard")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=579536525]
 shape = SubResource("CylinderShape3D_pfmmc")

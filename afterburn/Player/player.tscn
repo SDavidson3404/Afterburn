@@ -132,8 +132,19 @@ _data = {
 &"Slide": SubResource("Animation_4ntmi")
 }
 
-[node name="Player" type="Node3D" unique_id=196411886 groups=["Player"]]
+[node name="Player" type="Node3D" unique_id=196411886 node_paths=PackedStringArray("camera", "score_label", "row_squares", "body", "collision_shape", "invincible_indicator", "power_meter", "speed_label", "animation_player", "model", "afterburner") groups=["Player"]]
 script = ExtResource("1_l8h54")
+camera = NodePath("Body/Camera3D")
+score_label = NodePath("Body/UI/ScoreLabel")
+row_squares = NodePath("Body/UI/Row_Squares")
+body = NodePath("Body")
+collision_shape = NodePath("Body/CollisionShape3D")
+invincible_indicator = NodePath("Body/UI/Invincible indicator")
+power_meter = NodePath("Body/UI/Power Meter")
+speed_label = NodePath("Body/UI/SpeedLabel")
+animation_player = NodePath("Body/AnimationPlayer")
+model = NodePath("Body/Main Character Placeholder")
+afterburner = NodePath("Body/FireParticles/GPUParticles3D")
 
 [node name="Body" type="CharacterBody3D" parent="." unique_id=607464147 groups=["Player"]]
 
@@ -228,12 +239,15 @@ mesh = SubResource("CapsuleMesh_jp6wc")
 [node name="AnimationPlayer" type="AnimationPlayer" parent="Body" unique_id=1048757398]
 libraries/ = SubResource("AnimationLibrary_btcbx")
 
-[node name="DEBUGui" type="Control" parent="Body" unique_id=604248087]
+[node name="DEBUGui" type="Control" parent="Body" unique_id=604248087 node_paths=PackedStringArray("vbox", "fps", "version")]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 40.0
 offset_bottom = 40.0
 script = ExtResource("3_btcbx")
+vbox = NodePath("VBoxContainer")
+fps = NodePath("VBoxContainer/FPS")
+version = NodePath("VBoxContainer/Version")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="Body/DEBUGui" unique_id=614598089]
 modulate = Color(1, 1, 1, 0.45)
