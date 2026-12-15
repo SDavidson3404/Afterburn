@@ -523,9 +523,9 @@ func _setup_how_to_play_ui() -> void:
 		{
 			"id": "overdriven_rocket",
 			"name": "Overdriven Rocket",
-			"use": "Grants reserve power used after main power depletes. Cannot dash on reserve power. Can be stacked.",
+			"use": "Grants reserve power used after main power depletes. Cannot dash on reserve power. Can be stacked (+1 crystal cost per 2 stored).",
 			"nerf": "Unstable rocket — keep it stable by retaining power... or else!",
-			"crystals": "6",
+			"crystals": "1+",
 			"partial": false
 		}
 	]

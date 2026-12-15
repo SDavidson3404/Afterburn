@@ -71,6 +71,7 @@ var overdrive_surge_damage_multiplier: float = 1.0
 # Cooldown tracking variables
 var gadget_cooldown_progress: float = 0.0
 var is_gadget_ready: bool = true
+var gadget_crystals_collected: int = 0
 
 ## Overdriven Rocket state flags (overdrive_rocket_max_duration represents 25 fuel units)
 var has_overdriven_rocket: bool = false
@@ -138,6 +139,7 @@ func start_run() -> void:
 	# Apply loadout handicaps and initialize cooldown state if a gadget is equipped
 	if selected_gadget:
 		selected_gadget.apply_loadout_nerf(self)
+		gadget_crystals_collected = 0
 		gadget_cooldown_progress = 0.0
 		is_gadget_ready = true
 		gadget_cooldown_changed.emit(0.0, true)
@@ -268,7 +270,8 @@ func collect_crystal() -> void:
 		if _is_selected_gadget_active():
 			return
 
-		reduce_gadget_cooldown(1.0 / maxf(1.0, float(selected_gadget.cooldown_crystals_required)))
+		gadget_crystals_collected += 1
+		_refresh_gadget_cooldown()
 
 
 ## Polymorphic helper querying whether the equipped gadget currently has an active state/buff.
@@ -340,14 +343,37 @@ func reduce_gadget_cooldown(amount: float) -> void:
 	gadget_cooldown_changed.emit(gadget_cooldown_progress, is_gadget_ready)
 
 
+## Returns the current crystal requirement for the equipped gadget.
+func _get_selected_gadget_crystals_required() -> int:
+	if not selected_gadget:
+		return 1
+	if selected_gadget.has_method("get_cooldown_crystals_required"):
+		return max(1, selected_gadget.get_cooldown_crystals_required(self))
+	return max(1, selected_gadget.cooldown_crystals_required)
+
+
+## Recalculates cooldown progress from collected crystals against the current requirement.
+func _refresh_gadget_cooldown() -> void:
+	if not is_run_active or not selected_gadget or is_gadget_ready:
+		return
+	var required: int = _get_selected_gadget_crystals_required()
+	if gadget_crystals_collected >= required:
+		is_gadget_ready = true
+		gadget_cooldown_progress = 0.0
+	else:
+		is_gadget_ready = false
+		gadget_cooldown_progress = clampf(1.0 - (float(gadget_crystals_collected) / float(required)), 0.0, 1.0)
+	gadget_cooldown_changed.emit(gadget_cooldown_progress, is_gadget_ready)
+
+
 ## Refunds leftover charges back to the selected loadout gadget once an overriding pickup depletes.
 func refund_gadget_charges(gadget_id: String, charges: int) -> void:
 	if not is_run_active or charges <= 0 or not selected_gadget:
 		return
 	if selected_gadget.gadget_id != gadget_id:
 		return
-	var max_charges: float = maxf(1.0, float(selected_gadget.cooldown_crystals_required))
-	reduce_gadget_cooldown(float(charges) / max_charges)
+	gadget_crystals_collected += charges
+	_refresh_gadget_cooldown()
 
 
 ## Polymorphically triggers equipped gadget active power if ready and sets initial cooldown state.
@@ -369,6 +395,7 @@ func try_use_loadout_gadget() -> void:
 		selected_gadget.activate_ability(player, self, true, current_charges)
 
 		is_gadget_ready = false
+		gadget_crystals_collected = 0
 		gadget_cooldown_progress = 1.0
 		gadget_cooldown_changed.emit(1.0, false)
 		return
@@ -380,6 +407,7 @@ func try_use_loadout_gadget() -> void:
 	selected_gadget.activate_ability(player, self, true)
 
 	is_gadget_ready = false
+	gadget_crystals_collected = 0
 	gadget_cooldown_progress = 1.0
 	gadget_cooldown_changed.emit(1.0, false)
 
@@ -401,6 +429,9 @@ func activate_overdrive_rocket() -> void:
 			speed_recovery_timer = crystal_invincibility_duration
 			
 	power_changed.emit(current_power, max_power)
+	
+	if selected_gadget and selected_gadget.gadget_id == "overdriven_rocket":
+		_refresh_gadget_cooldown()
 
 
 ## Returns true if current forward speed matches current target speed threshold.
@@ -434,6 +465,7 @@ func unregister_armor_layer(armor_node: Node) -> void:
 ## Returns any remaining amount left unabsorbed after all stacks deplete.
 func _drain_overdrive_stacks(amount: float) -> float:
 	var remaining: float = amount
+	var previous_count: int = overdrive_rocket_timers.size()
 	while remaining > 0.0 and not overdrive_rocket_timers.is_empty():
 		if overdrive_rocket_timers[0] > remaining:
 			overdrive_rocket_timers[0] -= remaining
@@ -447,6 +479,9 @@ func _drain_overdrive_stacks(amount: float) -> float:
 		overdrive_rocket_timer = 0.0
 	else:
 		overdrive_rocket_timer = overdrive_rocket_timers[0]
+
+	if overdrive_rocket_timers.size() != previous_count and selected_gadget and selected_gadget.gadget_id == "overdriven_rocket":
+		_refresh_gadget_cooldown()
 
 	return remaining
 

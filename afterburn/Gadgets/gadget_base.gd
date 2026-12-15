@@ -13,6 +13,11 @@ extends Node
 ## Number of crystals required to fully recharge this gadget ability.
 @export var cooldown_crystals_required: int = 6
 
+## Virtual method: Returns the crystals required to fully recharge this gadget.
+## Child classes can override this for dynamic cooldown scaling.
+func get_cooldown_crystals_required(_power_manager: Node) -> int:
+	return max(1, cooldown_crystals_required)
+
 
 ## Virtual method: Overridden by child classes to apply run handicaps/drawbacks when this gadget is equipped in the loadout.
 func apply_loadout_nerf(_power_manager: Node) -> void:
