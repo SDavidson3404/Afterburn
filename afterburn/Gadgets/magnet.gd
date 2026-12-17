@@ -19,6 +19,7 @@ func apply_loadout_nerf(power_manager: Node) -> void:
 
 ## Activates magnet field with partial or full duration, or overrides an active loadout magnet on pickup.
 func activate_ability(player: Node3D, power_manager: Node, is_from_loadout: bool = false, charges: int = -1) -> void:
+	AudioManager.play_sound(load("res://Sound Effects/Magnet.mp3"))
 	var target_duration: float = MAX_DURATION if (not is_from_loadout or charges <= 0) else minf(float(charges) * SECONDS_PER_CHARGE, MAX_DURATION)
 
 	var existing = player.get_node_or_null("MagnetInstance") as MagnetInstance
