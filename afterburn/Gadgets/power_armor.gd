@@ -20,6 +20,7 @@ func apply_loadout_nerf(power_manager: Node) -> void:
 
 ## Activates power armor shield with partial or full hits, or overrides an active loadout armor on pickup.
 func activate_ability(player: Node3D, power_manager: Node, is_from_loadout: bool = false, charges: int = -1) -> void:
+	AudioManager.play_sound(load("res://Sound Effects/Armor.mp3"))
 	var target_hits: int = max_hits if (not is_from_loadout or charges <= 0) else clampi(charges, 1, max_hits)
 
 	var existing = player.get_node_or_null("PowerArmorInstance") as PowerArmorInstance
@@ -33,11 +34,6 @@ func activate_ability(player: Node3D, power_manager: Node, is_from_loadout: bool
 		else:
 			existing.hits_remaining = target_hits
 			existing.max_hits = max_hits
-	if existing:
-		AudioManager.play_sound(load("res://Sound Effects/Armor.mp3"))
-		existing.hits_remaining = hits
-		existing.max_hits = max_hits
-		if is_from_loadout:
 			existing.is_from_loadout = true
 		return
 
