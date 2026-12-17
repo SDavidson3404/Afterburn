@@ -22,6 +22,7 @@ func activate_ability(player: Node3D, power_manager: Node, is_from_loadout: bool
 	# Refresh hit pool if an armor instance is currently active on the player
 	var existing = player.get_node_or_null("PowerArmorInstance") as PowerArmorInstance
 	if existing:
+		AudioManager.play_sound(load("res://Sound Effects/Armor.mp3"))
 		existing.hits_remaining = hits
 		existing.max_hits = max_hits
 		if is_from_loadout:

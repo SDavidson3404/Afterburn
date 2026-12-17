@@ -21,6 +21,7 @@ func activate_ability(player: Node3D, _power_manager: Node, _is_from_loadout: bo
 		return
 
 	var magnet_instance = MagnetInstance.new()
+	AudioManager.play_sound(load("res://Sound Effects/Magnet.mp3"))
 	magnet_instance.duration = 20.0
 	magnet_instance.max_duration = 20.0
 	magnet_instance.player = player

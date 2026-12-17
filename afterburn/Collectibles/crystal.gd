@@ -12,10 +12,9 @@ func set_spawner(spawner_node: Node) -> void: spawner = spawner_node # Set the s
 
 # Runs on body entering
 func _on_body_entered(body: Node3D) -> void:
-	
 	# If body is in Player group
 	if body.is_in_group("Player"):
-		
+		AudioManager.play_sound(load("res://Sound Effects/Power_Crystal.mp3"))
 		# Run the pick up effect
 		pick_up_effect()
 

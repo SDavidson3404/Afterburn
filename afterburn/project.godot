@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 [autoload]
 
 DatabaseManager="*res://Core Files/DatabaseManager.gd"
+AudioManager="*uid://cml3tcnp1glkh"
 
 [display]
 
