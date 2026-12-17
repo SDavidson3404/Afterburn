@@ -100,6 +100,7 @@ func spawn_crystal() -> void:
 	crystal.global_position = spawn_pos
 
 
+
 func _on_crystal_tree_exited() -> void:
 	if _active_crystal == null: # Already cleared by pickup or miss
 		return

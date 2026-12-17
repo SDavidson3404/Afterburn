@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://bhb03oeld1jpx"
+path="res://.godot/imported/Hover_board.mp3-53809dc78b727d5ff4e5cada0c164271.mp3str"
+
+[deps]
+
+source_file="res://Sound Effects/Hover_board.mp3"
+dest_files=["res://.godot/imported/Hover_board.mp3-53809dc78b727d5ff4e5cada0c164271.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

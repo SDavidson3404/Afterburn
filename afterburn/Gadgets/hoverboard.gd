@@ -66,6 +66,7 @@ class HoverboardInstance extends Node:
 	func _ready() -> void:
 		# Apply active mobility buffs upon entering the scene tree
 		if player:
+			AudioManager.play_sound(load("res://Sound Effects/Hover_board.mp3"))
 			player.jump_velocity_multiplier = 2.0
 			player.dash_decel_multiplier = 0.40
 

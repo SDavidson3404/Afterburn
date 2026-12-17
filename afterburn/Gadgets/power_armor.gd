@@ -33,6 +33,11 @@ func activate_ability(player: Node3D, power_manager: Node, is_from_loadout: bool
 		else:
 			existing.hits_remaining = target_hits
 			existing.max_hits = max_hits
+	if existing:
+		AudioManager.play_sound(load("res://Sound Effects/Armor.mp3"))
+		existing.hits_remaining = hits
+		existing.max_hits = max_hits
+		if is_from_loadout:
 			existing.is_from_loadout = true
 		return
 
