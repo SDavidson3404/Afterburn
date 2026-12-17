@@ -78,7 +78,6 @@ var has_overdriven_rocket: bool = false
 var is_overdrive_surge: bool = false
 var overdrive_surge_health: float = 0.0
 var is_overcharged: bool = false
-var overdrive_rocket_timer: float = 0.0
 var overdrive_rocket_max_duration: float = 25.0
 var overdrive_rocket_timers: Array[float] = []
 
@@ -110,7 +109,6 @@ func start_run() -> void:
 
 	# Reset suit modifiers and overdrive states to baseline defaults
 	is_overcharged = false
-	overdrive_rocket_timer = 0.0
 	overdrive_rocket_timers.clear()
 	speed_acceleration = 0.25
 	max_power = 100.0
@@ -241,7 +239,6 @@ func collect_crystal() -> void:
 	# Refill active draining rocket timer
 	if is_overcharged and not overdrive_rocket_timers.is_empty():
 		overdrive_rocket_timers[0] = clampf(overdrive_rocket_timers[0] + (overdrive_rocket_max_duration * crystal_power_yield), 0.0, overdrive_rocket_max_duration)
-		overdrive_rocket_timer = overdrive_rocket_timers[0]
 
 	if is_overdrive_surge:
 		is_overdrive_surge = false
@@ -334,13 +331,14 @@ func _handle_zero_power() -> void:
 		is_coasting = true
 
 
-## Reduces gadget cooldown progress ratio and emits UI update signals.
-func reduce_gadget_cooldown(amount: float) -> void:
-	gadget_cooldown_progress = maxf(0.0, gadget_cooldown_progress - amount)
-	if gadget_cooldown_progress <= 0.001:
-		is_gadget_ready = true
-		gadget_cooldown_progress = 0.0
-	gadget_cooldown_changed.emit(gadget_cooldown_progress, is_gadget_ready)
+## Immediately syncs the player body velocity after a sudden speed penalty.
+func _sync_player_speed() -> void:
+	if player:
+		player.dash_decel_rate = 0.0
+		player.is_currently_dashing = false
+		player.current_speed = current_speed
+		if player.body:
+			player.body.velocity.z = -current_speed
 
 
 ## Returns the current crystal requirement for the equipped gadget.
@@ -416,7 +414,6 @@ func try_use_loadout_gadget() -> void:
 func activate_overdrive_rocket() -> void:
 	is_overcharged = true
 	overdrive_rocket_timers.append(overdrive_rocket_max_duration)
-	overdrive_rocket_timer = overdrive_rocket_timers[0]
 
 	if is_overdrive_surge or is_coasting:
 		var was_surge: bool = is_overdrive_surge
@@ -476,9 +473,7 @@ func _drain_overdrive_stacks(amount: float) -> float:
 
 	if overdrive_rocket_timers.is_empty():
 		is_overcharged = false
-		overdrive_rocket_timer = 0.0
-	else:
-		overdrive_rocket_timer = overdrive_rocket_timers[0]
+
 
 	if overdrive_rocket_timers.size() != previous_count and selected_gadget and selected_gadget.gadget_id == "overdriven_rocket":
 		_refresh_gadget_cooldown()
@@ -512,13 +507,7 @@ func obstacle_hit(damage: float = 25.0) -> void:
 		var speed_loss: float = maxf(current_speed * coasting_crash_speed_percent, coasting_crash_min_speed_loss) * coasting_crash_multiplier
 		current_speed = maxf(0.0, current_speed - speed_loss)
 
-		# Apply the slowdown immediately to the player body so high-speed impacts don't lag behind
-		if player:
-			player.dash_decel_rate = 0.0
-			player.is_currently_dashing = false
-			player.current_speed = current_speed
-			if player.body:
-				player.body.velocity.z = -current_speed
+		_sync_player_speed()
 
 		if current_speed <= 0.0:
 			end_run()
@@ -545,13 +534,7 @@ func obstacle_hit(damage: float = 25.0) -> void:
 			var speed_loss: float = current_speed * coasting_crash_speed_percent * overflow_ratio * coasting_crash_multiplier
 			current_speed = maxf(0.0, current_speed - speed_loss)
 
-			# Apply the slowdown immediately to the player body
-			if player:
-				player.dash_decel_rate = 0.0
-				player.is_currently_dashing = false
-				player.current_speed = current_speed
-				if player.body:
-					player.body.velocity.z = -current_speed
+			_sync_player_speed()
 
 			if current_speed <= 0.0:
 				end_run()

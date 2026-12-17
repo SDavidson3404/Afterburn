@@ -1,7 +1,6 @@
 extends Node3D
 class_name Player
 
-signal sliding # A signal for when sliding
 signal dashing # A signal for when dashing
 
 # Nodes of note
@@ -33,13 +32,11 @@ const JUMP_VELOCITY: float = 7.0 # The velocity of the jump
 const GRAVITY: float = 12.0 # The strength of gravity
 const STRAFE_SPEED: float = 15.0  # The speed of strafing
 const dash_multiplier: float = 2.0 # The multiplier to the speed when dashing
-const POWER_METER_NORMAL_COLOR: Color = Color(1.0, 1.0, 1.0, 1.0)
 
 # Regular variables
 var current_speed: float = 15.0 # The speed of movement
 var row_index: int = 0 # The current row
 var current_row_offset: float = 0.0 # The offset of the current row
-var score: int = 0 # The current score
 var is_sliding: bool = false # A bool to show if you are currently sliding
 var is_dashing: bool = false # A bool to show if you are starting dashing
 var starting_run: bool = true # A bool to show if the run is starting
@@ -343,8 +340,6 @@ func update_row_square():
 
 ## Connects the necessary signals to their respective methods
 func connect_signals():
-	power_node.invincibility_changed.connect(_on_power_invincibility_changed)
-	power_node.power_changed.connect(_on_power_changed)
 	power_node.game_over_triggered.connect(lose)
 	Wall_Detection.Wall_Hit.connect(hit)
 	animation_player.animation_finished.connect(_on_animation_finished)
@@ -353,16 +348,9 @@ func connect_signals():
 		if not DatabaseManager.points_awarded.is_connected(_on_points_awarded):
 			DatabaseManager.points_awarded.connect(_on_points_awarded)
 
-## Updates the power meter color when suit power changes
-func _on_power_changed(current_power: float, _max_power: float) -> void:
-	if power_node and power_node.is_overdrive_surge:
-		return
-	_update_power_meter_color(current_power)
-
 func _update_power_meter_color(current_power: float) -> void:
 	if not power_meter or not power_node or not _normal_fill_style or not _normal_bg_style:
 		return
-	power_meter.modulate = POWER_METER_NORMAL_COLOR
 	var is_depleted: bool = current_power <= 0.0
 	var effective_dash_cost: float = power_node.get_effective_dash_cost(dash_multiplier)
 	var fill_color: Color = power_meter_low_color if (effective_dash_cost > 0.0 and current_power < effective_dash_cost) else power_meter_normal_color
@@ -414,7 +402,6 @@ func _apply_surge_meter_visuals() -> void:
 	if power_meter.get_theme_stylebox("background") != _surge_bg_style:
 		power_meter.add_theme_stylebox_override("background", _surge_bg_style)
 
-	power_meter.modulate = POWER_METER_NORMAL_COLOR
 	var flash_t: float = (cos(_surge_flash_time * surge_flash_speed * TAU) + 1.0) * 0.5
 	var active_color: Color = surge_flash_dark_color.lerp(surge_flash_bright_color, flash_t)
 
@@ -450,13 +437,6 @@ func _on_overdrive_surge_changed(is_active: bool, current_health: float, max_hea
 	power_meter.value = clampf(max_health - current_health, 0.0, max_health)
 	_apply_surge_meter_visuals()
 
-## Kept hidden because GadgetUI renders the yellow invincibility pie timer at this indicator's position
-func _on_power_invincibility_changed(_is_invincible: bool) -> void:
-	invincible_indicator.visible = false
-	
-## Time untill respawn
-var time_left: int = 3
-
 ## Runs on losing the game
 func lose() -> void:
 	if not game_over_screen:
@@ -474,8 +454,7 @@ func slide() -> void:
 	if model and "animation_player" in model and model.animation_player:
 		model.animation_player.stop()
 		
-	# Emit the sliding signal and set that the player is sliding
-	sliding.emit()
+	# Set that the player is sliding
 	is_sliding = true
 	current_slide_dodge_count = 0
 	

@@ -29,18 +29,13 @@ func _ready() -> void:
 	_ensure_confirm_panel_exists()
 
 	if resume_button:
-		resume_button.pressed.connect(_on_exit_pressed_show_confirm)
+		resume_button.pressed.connect(_on_resume_pressed)
 	if exit_button:
 		exit_button.pressed.connect(_on_exit_pressed_show_confirm)
 	if yes_button:
 		yes_button.pressed.connect(_on_confirm_yes_pressed)
 	if no_button:
 		no_button.pressed.connect(_on_confirm_no_pressed)
-		
-	# Fix connect for resume button
-	if resume_button and resume_button.pressed.is_connected(_on_exit_pressed_show_confirm):
-		resume_button.pressed.disconnect(_on_exit_pressed_show_confirm)
-		resume_button.pressed.connect(_on_resume_pressed)
 		
 	hide_all()
 
