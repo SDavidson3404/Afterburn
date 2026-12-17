@@ -31,22 +31,6 @@ orientation = 1
 radius = 9.545
 height = 19.09
 
-[sub_resource type="Animation" id="Animation_btcbx"]
-resource_name = "Hit_Wall"
-length = 1.5
-tracks/0/type = "value"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath(".:visible")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.16666667, 0.5, 0.6666667, 0.99, 1.1666666),
-"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
-"update": 1,
-"values": [false, true, false, true, false, true]
-}
-
 [sub_resource type="Animation" id="Animation_l8h54"]
 length = 0.001
 tracks/0/type = "value"
@@ -113,28 +97,15 @@ tracks/1/keys = {
 "update": 0,
 "values": [Vector3(0, 0, 0), Vector3(0.5235988, 0, 0), Vector3(1.0471976, 0, 0), Vector3(1.5707964, 0, 0), Vector3(1.5707964, 0, 0), Vector3(1.0471976, 0, 0), Vector3(0.5235988, 0, 0), Vector3(0, 0, 0)]
 }
-tracks/2/type = "method"
-tracks/2/imported = false
-tracks/2/enabled = true
-tracks/2/path = NodePath("..")
-tracks/2/interp = 1
-tracks/2/loop_wrap = true
-tracks/2/keys = {
-"times": PackedFloat32Array(),
-"transitions": PackedFloat32Array(),
-"values": []
-}
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_btcbx"]
 _data = {
-&"Hit_Wall": SubResource("Animation_btcbx"),
 &"RESET": SubResource("Animation_l8h54"),
 &"Slide": SubResource("Animation_4ntmi")
 }
 
-[node name="Player" type="Node3D" unique_id=196411886 node_paths=PackedStringArray("camera", "score_label", "row_squares", "body", "collision_shape", "invincible_indicator", "power_meter", "speed_label", "animation_player", "model", "afterburner") groups=["Player"]]
+[node name="Player" type="Node3D" unique_id=196411886 node_paths=PackedStringArray("score_label", "row_squares", "body", "collision_shape", "invincible_indicator", "power_meter", "speed_label", "animation_player", "model", "afterburner") groups=["Player"]]
 script = ExtResource("1_l8h54")
-camera = NodePath("Body/Camera3D")
 score_label = NodePath("Body/UI/ScoreLabel")
 row_squares = NodePath("Body/UI/Row_Squares")
 body = NodePath("Body")

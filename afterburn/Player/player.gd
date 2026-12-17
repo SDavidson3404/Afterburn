@@ -4,7 +4,6 @@ class_name Player
 signal dashing # A signal for when dashing
 
 # Nodes of note
-@export var camera: Camera3D
 @export var score_label: Label
 @export var row_squares: Node2D
 @export var body: CharacterBody3D

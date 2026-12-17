@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" uid="uid://bcpyh4cm0ghrr" path="res://Gadgets/gadget_pickup.gd" id="1_m6nkf"]
 [ext_resource type="PackedScene" uid="uid://u5osw5qc21tc" path="res://Models/Magnet.blend" id="2_bdt05"]
-[ext_resource type="PackedScene" uid="uid://c06xxpwn311gs" path="res://Models/Placeholder Gadget.blend" id="3_p6x8u"]
 [ext_resource type="PackedScene" uid="uid://bdi2yx2gtp8u0" path="res://Models/OverdrivenRocket.blend" id="4_4p0eb"]
 [ext_resource type="PackedScene" uid="uid://57rbx7rp1o5j" path="res://Models/PowerArmor.blend" id="5_qo2vx"]
 [ext_resource type="PackedScene" uid="uid://6g661ghst121" path="res://Models/PulseWave.blend" id="6_icxve"]
@@ -23,9 +22,8 @@ material = SubResource("StandardMaterial3D_r8tgl")
 radius = 0.1
 height = 0.2
 
-[node name="GadgetPickup" type="Area3D" unique_id=677913613 node_paths=PackedStringArray("placeholder_gadget", "magnet", "overdriven_rocket", "power_armor", "pulse_wave", "hoverboard")]
+[node name="GadgetPickup" type="Area3D" unique_id=677913613 node_paths=PackedStringArray("magnet", "overdriven_rocket", "power_armor", "pulse_wave", "hoverboard")]
 script = ExtResource("1_m6nkf")
-placeholder_gadget = NodePath("Placeholder Gadget")
 magnet = NodePath("Magnet")
 overdriven_rocket = NodePath("OverdrivenRocket")
 power_armor = NodePath("PowerArmor")
@@ -41,10 +39,6 @@ omni_range = 10.0
 
 [node name="Magnet" parent="." unique_id=662451273 instance=ExtResource("2_bdt05")]
 transform = Transform3D(-6.556708e-09, 0, 0.14999999, 0, 0.14999999, 0, -0.14999999, 0, -6.556708e-09, 0, -0.43012214, 0)
-visible = false
-
-[node name="Placeholder Gadget" parent="." unique_id=723739012 instance=ExtResource("3_p6x8u")]
-transform = Transform3D(0.3, 0, 0, 0, 0.3, 0, 0, 0, 0.3, 0, 0, 0)
 visible = false
 
 [node name="OverdrivenRocket" parent="." unique_id=1301178263 instance=ExtResource("4_4p0eb")]

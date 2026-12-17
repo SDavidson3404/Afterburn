@@ -1,15 +1,6 @@
 ## Central run state manager controlling player power economy, kinematic speed scaling, damage resolution pipelines, and gadget cooldown lifecycles.
 extends Node
 
-## Emitted when suit power level changes.
-signal power_changed(current_power: float, max_power: float)
-
-## Emitted when player invincibility status toggles on or off.
-signal invincibility_changed(is_invincible: bool)
-
-## Emitted when loadout gadget cooldown status or progress percentage updates.
-signal gadget_cooldown_changed(cooldown_progress: float, is_ready: bool)
-
 ## Emitted when a run terminates, triggering game over UI and data saving.
 signal game_over_triggered
 
@@ -140,11 +131,7 @@ func start_run() -> void:
 		gadget_crystals_collected = 0
 		gadget_cooldown_progress = 0.0
 		is_gadget_ready = true
-		gadget_cooldown_changed.emit(0.0, true)
-	
-	# Emit the power changed signal
-	power_changed.emit(current_power, max_power)
-	
+
 	# Bind player action signals to power drain callbacks
 	if player:
 		if not player.dashing.is_connected(dash):
@@ -205,7 +192,6 @@ func _process(delta: float) -> void:
 				var previous_power: float = current_power
 				current_power = maxf(0.0, current_power - drain_amount)
 				drain_amount = maxf(0.0, drain_amount - previous_power)
-				power_changed.emit(current_power, max_power)
 
 			if drain_amount > 0.0 and is_overcharged:
 				_drain_overdrive_stacks(drain_amount)
@@ -260,8 +246,6 @@ func collect_crystal() -> void:
 		_set_invincible(false)
 		speed_recovery_timer = 0.0
 
-	power_changed.emit(current_power, max_power)
-
 	# Reduce cooldown on crystal collection only when the selected gadget is not active
 	if selected_gadget and not is_gadget_ready and is_at_target_speed():
 		if _is_selected_gadget_active():
@@ -304,7 +288,6 @@ func _set_invincible(enabled: bool, duration: float = 0.0) -> void:
 		invincibility_start_ratio = current_speed / target_speed if target_speed > 0.0 else 0.0
 	else:
 		invincibility_start_ratio = 0.0
-	invincibility_changed.emit(enabled)
 
 
 ## Returns remaining invincibility progress (1.0 -> 0.0) synced to the 80% target speed cutoff and timer cap.
@@ -361,7 +344,6 @@ func _refresh_gadget_cooldown() -> void:
 	else:
 		is_gadget_ready = false
 		gadget_cooldown_progress = clampf(1.0 - (float(gadget_crystals_collected) / float(required)), 0.0, 1.0)
-	gadget_cooldown_changed.emit(gadget_cooldown_progress, is_gadget_ready)
 
 
 ## Refunds leftover charges back to the selected loadout gadget once an overriding pickup depletes.
@@ -395,7 +377,6 @@ func try_use_loadout_gadget() -> void:
 		is_gadget_ready = false
 		gadget_crystals_collected = 0
 		gadget_cooldown_progress = 1.0
-		gadget_cooldown_changed.emit(1.0, false)
 		return
 
 	# Standard gadget activation (requires full cooldown readiness)
@@ -407,7 +388,6 @@ func try_use_loadout_gadget() -> void:
 	is_gadget_ready = false
 	gadget_crystals_collected = 0
 	gadget_cooldown_progress = 1.0
-	gadget_cooldown_changed.emit(1.0, false)
 
 
 ## Engages overcharged rocket suit state and appends a new rocket stack to the queue (unlimited stacks).
@@ -424,8 +404,6 @@ func activate_overdrive_rocket() -> void:
 			overdrive_surge_changed.emit(false, 0.0, overdrive_surge_max_health)
 		if current_speed < target_speed:
 			speed_recovery_timer = crystal_invincibility_duration
-			
-	power_changed.emit(current_power, max_power)
 	
 	if selected_gadget and selected_gadget.gadget_id == "overdriven_rocket":
 		_refresh_gadget_cooldown()
@@ -521,7 +499,6 @@ func obstacle_hit(damage: float = 25.0) -> void:
 		var absorbed_by_main: float = minf(current_power, remaining_damage)
 		current_power = maxf(0.0, current_power - absorbed_by_main)
 		remaining_damage -= absorbed_by_main
-		power_changed.emit(current_power, max_power)
 
 	# Spill any leftover damage into Overdriven Rocket stacks
 	if remaining_damage > 0.0 and is_overcharged:
@@ -588,6 +565,5 @@ func dash() -> void:
 	if effective_cost <= 0.0:
 		return
 	current_power = clampf(current_power - effective_cost, 0.0, max_power)
-	power_changed.emit(current_power, max_power)
 	if current_power <= 0.0 and not is_overcharged:
 		_handle_zero_power()

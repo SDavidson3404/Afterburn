@@ -5,9 +5,6 @@ extends CanvasLayer
 ## Reference to the main power manager node tracking run state.
 @export var power_node: Node
 
-## Reference to the main LoadoutUI control node.
-@export var loadout_ui: Control
-
 @export var pause_panel: PanelContainer
 @export var resume_button: Button
 @export var exit_button: Button

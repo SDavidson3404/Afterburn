@@ -84,7 +84,7 @@ func _spawn_gadget() -> void:
 
 	gadget_instance.tree_exited.connect(_on_gadget_tree_exited)
 
-func on_gadget_collected(_gadget_node: Node3D = null, _gadget_name_str: String = "") -> void:
+func on_gadget_collected() -> void:
 	_reset_cooldown_and_calculate_next()
 
 func _on_gadget_tree_exited() -> void:

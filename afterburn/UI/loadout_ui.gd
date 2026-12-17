@@ -12,7 +12,6 @@ extends Control
 
 # Gadget Selection Controls
 @export var gadget_option: OptionButton
-@export var confirm_start_button: Button
 
 ## Master registry mapping display names to GadgetBase string IDs.
 const GADGET_OPTIONS: Array[Dictionary] = [

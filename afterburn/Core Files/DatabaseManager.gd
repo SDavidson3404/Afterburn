@@ -13,8 +13,7 @@ var total_distance_meters: int = 0
 var meters_traveled: float = 0.0
 var travel_score: int = 0
 
-# Dodge scoring constants and runtime trackers
-const BASE_DODGE_POINTS: int = 100
+# Dodge scoring runtime tracker
 var dodge_score: int = 0
 
 # Crystal scoring constants and runtime trackers
@@ -286,16 +285,6 @@ func add_gadget(points: int = GADGET_POINTS) -> void:
 ## Returns total combined score across movement distance, dodges, crystals, and gadgets.
 func display_score() -> int:
 	return (travel_score + dodge_score + crystal_score + gadget_score)
-
-
-## Logs obstacle collisions categorized by obstacle type.
-func player_crash(crash_type: String = "") -> void:
-	if crash_type == "robot":
-		robot_crash += 1
-	elif crash_type == "scaffolding":
-		scaffolding_crash += 1
-	elif crash_type == "drone":
-		drone_crash += 1
 
 
 ## Inserts current run statistics into SQLite database and returns summary dictionary.

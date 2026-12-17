@@ -13,7 +13,6 @@ enum GadgetType { RANDOM, PULSE_WAVE, MAGNET, POWER_ARMOR, HOVERBOARD, OVERDRIVE
 @export var point_value: int = 1000
 
 # Gadget Models
-@export var placeholder_gadget: Node3D
 @export var magnet: Node3D
 @export var overdriven_rocket: Node3D
 @export var power_armor: Node3D
@@ -56,10 +55,10 @@ func _resolve_gadget_type_and_color() -> void:
 
 ## Programmatically overrides mesh material and light node color to color-code the pickup in 3D space.
 func _apply_gadget_color() -> void:
-	var gadget_models: Array = [placeholder_gadget, magnet, pulse_wave, power_armor, hoverboard, overdriven_rocket]
-	
+	var gadget_models: Array = [magnet, pulse_wave, power_armor, hoverboard, overdriven_rocket]
+
 	var gadget_color: Color = Color.WHITE
-	var gadget_model: Node3D = placeholder_gadget
+	var gadget_model: Node3D = null
 	match gadget_type:
 		GadgetType.PULSE_WAVE: 
 			gadget_color = Color.MAGENTA
@@ -76,12 +75,10 @@ func _apply_gadget_color() -> void:
 		GadgetType.OVERDRIVEN_ROCKET: 
 			gadget_color = Color(1.0, 0.35, 0.0)
 			gadget_model = overdriven_rocket
-	
+
 	for item in gadget_models:
-		if gadget_model == item:
-			gadget_model.visible = true
-		else:
-			item.visible = false
+		if item:
+			item.visible = (gadget_model == item)
 
 	# Sync OmniLight3D light color with active gadget type
 	var light_node := get_node_or_null("OmniLight3D") as OmniLight3D

@@ -7,9 +7,6 @@ class_name Obstacle
 @export var possible_main_rows: Array[int]
 
 @export_category("Visibility")
-## Applies a self-lit material to all child meshes so obstacles stay clearly visible in dim street areas.
-@export var brighten_meshes: bool = true
-@export var emission_strength: float = 0.25
 @export var hit_color: Color = Color(1.0, 0.15, 0.15, 1.0)
 @export var hit_emission_strength: float = 0.8
 
