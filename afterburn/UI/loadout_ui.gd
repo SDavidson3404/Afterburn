@@ -13,18 +13,8 @@ extends Control
 # Gadget Selection Controls
 @export var gadget_option: OptionButton
 
-## Master registry mapping display names to GadgetBase string IDs.
-const GADGET_OPTIONS: Array[Dictionary] = [
-	{"name": "None (Standard Run)", "id": "None"},
-	{"name": "Pulse Wave", "id": "pulse_wave"},
-	{"name": "Magnet", "id": "magnet"},
-	{"name": "Power Armor", "id": "power_armor"},
-	{"name": "Hoverboard", "id": "hoverboard"},
-	{"name": "Overdriven Rocket", "id": "overdriven_rocket"}
-]
-
-## Filtered options currently shown in the OptionButton (None + unlocked gadgets).
-var _available_options: Array[Dictionary] = []
+## Filtered gadget IDs currently shown in the OptionButton ("None" + unlocked gadgets).
+var _available_ids: Array[String] = []
 
 
 func _ready() -> void:
@@ -38,23 +28,23 @@ func _ready() -> void:
 		gadget_option.focus_mode = Control.FOCUS_NONE
 
 	# Populate dropdown with Standard Run + permanently unlocked gadgets only
-	_available_options.clear()
+	_available_ids.clear()
 	gadget_option.clear()
 
+	_available_ids.append("None")
+	gadget_option.add_item("None (Standard Run)", 0)
+
 	var db_mgr = get_node_or_null("/root/DatabaseManager")
-	for opt in GADGET_OPTIONS:
-		var gid: String = opt["id"]
-		if gid == "None" or (db_mgr and db_mgr.is_gadget_unlocked(gid)):
-			_available_options.append(opt)
-			gadget_option.add_item(opt["name"], _available_options.size() - 1)
+	if db_mgr:
+		for gid in DatabaseManager.GADGET_UNLOCK_ORDER:
+			if db_mgr.is_gadget_unlocked(gid):
+				_available_ids.append(gid)
+				gadget_option.add_item(DatabaseManager.GADGET_DISPLAY_NAMES.get(gid, gid), _available_ids.size() - 1)
 
 	# Select the gadget chosen in Main Menu Settings or used in the last run
 	var target_id: String = db_mgr.chosen_starting_gadget if db_mgr else "None"
-	gadget_option.selected = 0
-	for i in range(_available_options.size()):
-		if _available_options[i]["id"] == target_id:
-			gadget_option.selected = i
-			break
+	var target_idx: int = _available_ids.find(target_id)
+	gadget_option.selected = target_idx if target_idx != -1 else 0
 
 	gadget_panel.show()
 
@@ -73,13 +63,14 @@ func _on_confirm_start_button_pressed() -> void:
 		power_node.selected_gadget = null
 
 	var selected_idx: int = gadget_option.selected
-	if selected_idx >= 0 and selected_idx < _available_options.size():
-		var gadget_id: String = _available_options[selected_idx]["id"]
+	if selected_idx >= 0 and selected_idx < _available_ids.size():
+		var gadget_id: String = _available_ids[selected_idx]
 		if gadget_id != "None":
 			var gadget_instance: GadgetBase = GadgetBase.create_by_id(gadget_id)
 			if gadget_instance:
 				power_node.add_child(gadget_instance)
 				power_node.selected_gadget = gadget_instance
+
 
 	# Capture mouse and start run
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED

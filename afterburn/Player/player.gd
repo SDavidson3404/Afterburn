@@ -48,7 +48,6 @@ var current_slide_dodge_count: int = 0
 
 # Dynamic stat multipliers overridden by gadgets (e.g., Hoverboard)
 var jump_velocity_multiplier: float = 1.0
-var gravity_multiplier: float = 1.0
 var dash_decel_multiplier: float = 1.0
 var dash_decel_rate: float = 0.0
 var _hit_blink_tween: Tween = null
@@ -71,8 +70,7 @@ func _ready() -> void:
 	if power_node:
 		_update_power_meter_color(power_node.current_power)
 	
-	# Set the invincibility indicator to yellow and keep it hidden until active
-	invincible_indicator.modulate = Color(0.843, 0.733, 0.0, 0.573)
+	# Keep hidden; used as a position/size anchor by GadgetUI
 	invincible_indicator.visible = false
 	
 	# Programmatically instantiate and attach GadgetUI node to player HUD
@@ -270,7 +268,7 @@ func _physics_process(delta: float) -> void:
 			current_jump_dodge_count = 0
 	else:
 		# If player is not on floor, apply gravity
-		body.velocity.y -= (GRAVITY * gravity_multiplier) * delta
+		body.velocity.y -= GRAVITY * delta
 	
 	# Move the body according to the set velocities and sweep for high-speed pickups
 	var prev_body_pos: Vector3 = body.global_position

@@ -6,7 +6,6 @@
 
 [node name="Crystal" type="Node3D" unique_id=1056975304]
 script = ExtResource("1_2kwii")
-Name = "Crystal"
 
 [node name="CollectibleTemplate" parent="." unique_id=1412815026 instance=ExtResource("1_lqwqg")]
 

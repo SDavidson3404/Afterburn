@@ -102,31 +102,20 @@ func _update_circle_stack() -> void:
 
 	# 2. Primary equipped loadout gadget indicator (Right side HUD)
 	if gadget and equipped_id != "base_gadget":
-		var primary_circle := CircleData.new()
-		primary_circle.color = GADGET_COLORS.get(equipped_id, DEFAULT_FILL)
-		primary_circle.bg_color = Color(primary_circle.color.r * 0.2, primary_circle.color.g * 0.2, primary_circle.color.b * 0.2, 0.65)
+		var primary_circle := _create_circle_data(equipped_id)
 		primary_circle.draw_pos = Vector2.ZERO
 		primary_circle.circle_radius = radius
 
-		var active_found: bool = false
 		if equipped_id == "hoverboard" and active_hover:
-			active_found = true
 			primary_circle.fill_ratio = clampf(active_hover.duration / active_hover.max_duration, 0.0, 1.0)
 		elif equipped_id == "magnet" and active_magnet:
-			active_found = true
 			primary_circle.fill_ratio = clampf(active_magnet.duration / active_magnet.max_duration, 0.0, 1.0)
 		elif equipped_id == "power_armor" and active_armor:
-			active_found = true
 			primary_circle.is_segmented = true
 			primary_circle.hits = active_armor.hits_remaining
 			primary_circle.max_segments = active_armor.max_hits
-		elif equipped_id == "overdriven_rocket":
-			# Overdriven Rocket charging circle remains where it was and displays cooldown charge progress
-			active_found = true
-			primary_circle.fill_ratio = clampf(1.0 - power_node.gadget_cooldown_progress, 0.0, 1.0)
-
-		# Display cooldown recharge progress if no active effect duration is running
-		if not active_found:
+		else:
+			# Display cooldown recharge progress when no active duration/armor state is running
 			primary_circle.fill_ratio = clampf(1.0 - power_node.gadget_cooldown_progress, 0.0, 1.0)
 
 		active_circles.append(primary_circle)

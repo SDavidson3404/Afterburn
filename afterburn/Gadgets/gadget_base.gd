@@ -4,8 +4,6 @@ class_name GadgetBase
 extends Node
 
 @export_category("Gadget Metadata")
-## Display name shown in UI elements and menus.
-@export var gadget_name: String = "Base Gadget"
 
 ## Unique string identifier used for lookup and factory instantiation.
 @export var gadget_id: String = "base_gadget"

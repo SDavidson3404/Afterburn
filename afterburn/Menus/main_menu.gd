@@ -9,7 +9,6 @@ extends Node2D
 @export var scores_label: RichTextLabel
 @export var res_label: Label
 @export var h_slider: HSlider
-var reset_unlocks_button: Button = null
 var reset_confirm_layer: CanvasLayer = null
 var how_to_play_layer: CanvasLayer = null
 var _htp_title_label: Label = null
@@ -33,15 +32,6 @@ const PLACE_NAMES: Array[String] = [
 	"10th Place:"
 ]
 
-const DISPLAY_TO_ID: Dictionary = {
-	"None": "None",
-	"Pulse Wave": "pulse_wave",
-	"Magnet": "magnet",
-	"Power Armor": "power_armor",
-	"Hoverboard": "hoverboard",
-	"Overdriven Rocket": "overdriven_rocket"
-}
-
 
 func _ready() -> void:
 	if h_slider:
@@ -51,10 +41,11 @@ func _ready() -> void:
 
 	for item in DatabaseManager.unlocked_gadgets:
 		_on_shop_bought(item)
+	var chosen_display: String = DatabaseManager.GADGET_DISPLAY_NAMES.get(DatabaseManager.chosen_starting_gadget, "None")
 	for i in range(gadget_menu.item_count):
-		var item_text: String = gadget_menu.get_item_text(i)
-		if DISPLAY_TO_ID.get(item_text, "None") == DatabaseManager.chosen_starting_gadget or item_text == DatabaseManager.chosen_starting_gadget:
+		if gadget_menu.get_item_text(i) == chosen_display:
 			gadget_menu.select(i)
+			break
 
 	_update_leaderboard_display()
 	_setup_reset_unlocks_ui()
@@ -154,25 +145,8 @@ func _on_shop_pressed() -> void:
 
 
 func _on_shop_bought(item: String) -> void:
-	var display_name: String = ""
-	var item_id: int = 0
-	match item.to_lower():
-		"pulse_wave":
-			display_name = "Pulse Wave"
-			item_id = 1
-		"magnet":
-			display_name = "Magnet"
-			item_id = 2
-		"power_armor":
-			display_name = "Power Armor"
-			item_id = 3
-		"hoverboard":
-			display_name = "Hoverboard"
-			item_id = 4
-		"overdriven_rocket":
-			display_name = "Overdriven Rocket"
-			item_id = 5
-
+	var gadget_id: String = item.to_lower()
+	var display_name: String = DatabaseManager.GADGET_DISPLAY_NAMES.get(gadget_id, "")
 	if display_name.is_empty():
 		return
 
@@ -181,12 +155,16 @@ func _on_shop_bought(item: String) -> void:
 		if gadget_menu.get_item_text(i) == display_name:
 			return
 
+	var item_id: int = DatabaseManager.GADGET_UNLOCK_ORDER.find(gadget_id) + 1
 	gadget_menu.add_item(display_name, item_id)
 
 
 func _on_gadget_menu_item_selected(index: int) -> void:
-	var selected_text: String = gadget_menu.get_item_text(index)
-	DatabaseManager.chosen_starting_gadget = DISPLAY_TO_ID.get(selected_text, "None")
+	var item_id: int = gadget_menu.get_item_id(index)
+	if item_id > 0 and item_id <= DatabaseManager.GADGET_UNLOCK_ORDER.size():
+		DatabaseManager.chosen_starting_gadget = DatabaseManager.GADGET_UNLOCK_ORDER[item_id - 1]
+	else:
+		DatabaseManager.chosen_starting_gadget = "None"
 	DatabaseManager.save_wallet()
 
 
@@ -220,7 +198,7 @@ func _setup_reset_unlocks_ui() -> void:
 			spacer.custom_minimum_size = Vector2(0, 10)
 			settings_vbox.add_child(spacer)
 
-			reset_unlocks_button = Button.new()
+			var reset_unlocks_button := Button.new()
 			reset_unlocks_button.name = "ResetUnlocksButton"
 			reset_unlocks_button.text = "Reset Unlocks"
 			reset_unlocks_button.alignment = HORIZONTAL_ALIGNMENT_CENTER

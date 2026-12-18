@@ -7,7 +7,6 @@ const MAX_DURATION: float = 20.0
 
 
 func _init() -> void:
-	gadget_name = "Magnet"
 	gadget_id = "magnet"
 	cooldown_crystals_required = 5
 
@@ -31,10 +30,6 @@ func activate_ability(player: Node3D, power_manager: Node, is_from_loadout: bool
 			existing.is_from_loadout = false
 			existing.duration = MAX_DURATION
 			existing.max_duration = MAX_DURATION
-		else:
-			existing.duration = target_duration
-			existing.max_duration = MAX_DURATION
-			existing.is_from_loadout = true
 		return
 
 	var magnet_instance = MagnetInstance.new()

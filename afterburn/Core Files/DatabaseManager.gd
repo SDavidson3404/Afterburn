@@ -35,6 +35,15 @@ const GADGET_UNLOCK_ORDER: Array[String] = [
 	"overdriven_rocket"
 ]
 
+## Maps gadget IDs to their UI display names.
+const GADGET_DISPLAY_NAMES: Dictionary = {
+	"pulse_wave": "Pulse Wave",
+	"magnet": "Magnet",
+	"power_armor": "Power Armor",
+	"hoverboard": "Hoverboard",
+	"overdriven_rocket": "Overdriven Rocket"
+}
+
 # Stat tracking counters logged during each run
 var power_crystals: int = 0
 var gadgets: int = 0

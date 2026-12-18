@@ -11,7 +11,6 @@ const JUMP_DURATION_COST: float = 3.0
 
 
 func _init() -> void:
-	gadget_name = "Hoverboard"
 	gadget_id = "hoverboard"
 	cooldown_crystals_required = 5
 
@@ -34,10 +33,6 @@ func activate_ability(player: Node3D, power_manager: Node, is_from_loadout: bool
 			existing.is_from_loadout = false
 			existing.duration = duration
 			existing.max_duration = duration
-		else:
-			existing.duration = target_duration
-			existing.max_duration = duration
-			existing.is_from_loadout = true
 		return
 
 	var hover_instance = HoverboardInstance.new()

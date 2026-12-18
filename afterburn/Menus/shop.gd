@@ -9,14 +9,6 @@ signal bought(item: String)
 @export var over_button: Button
 @export var coin_label: Label
 
-const GADGET_IDS: Array[String] = [
-	"pulse_wave",
-	"magnet",
-	"power_armor",
-	"hoverboard",
-	"overdriven_rocket"
-]
-
 
 func _ready() -> void:
 	refresh_shop_ui()
@@ -47,7 +39,7 @@ func refresh_shop_ui() -> void:
 	var next_gadget: String = DatabaseManager.get_next_purchasable_gadget()
 	var cost_text: String = DatabaseManager.format_number(DatabaseManager.GADGET_COST)
 
-	for gadget_id in GADGET_IDS:
+	for gadget_id in DatabaseManager.GADGET_UNLOCK_ORDER:
 		var button: Button = _get_button_for_gadget(gadget_id)
 		if not button:
 			continue
@@ -64,10 +56,10 @@ func refresh_shop_ui() -> void:
 
 
 func get_item(item_index: int) -> void:
-	if item_index < 0 or item_index >= GADGET_IDS.size():
+	if item_index < 0 or item_index >= DatabaseManager.GADGET_UNLOCK_ORDER.size():
 		return
 
-	var gadget_id: String = GADGET_IDS[item_index]
+	var gadget_id: String = DatabaseManager.GADGET_UNLOCK_ORDER[item_index]
 	var button: Button = _get_button_for_gadget(gadget_id)
 	var result: String = DatabaseManager.purchase_gadget(gadget_id)
 

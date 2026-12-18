@@ -1,4 +1,4 @@
-extends collectible
+extends Node3D
 
 var spawner: Node = null # The node that spawned it
 var _is_collected: bool = false
@@ -23,7 +23,6 @@ func pick_up_effect() -> void:
 		return
 	_is_collected = true
 	AudioManager.play_sound(load("res://Sound Effects/Power_Crystal.mp3"))
-	super() # Triggers parent 'collectible' visual/sound effects
 	
 	# Notify spawner to trigger power refill, invincibility, and schedule next spawn
 	if spawner and spawner.has_method("on_crystal_collected"):

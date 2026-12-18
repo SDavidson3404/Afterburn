@@ -205,7 +205,6 @@ func _on_obstacle_body_entered(body: Node3D, obstacle: Obstacle) -> void:
 
 ## Summons a row of obstacles
 func summon_row_obstacles() -> void:
-	var taken_rows: Array = []
 	var wall_spawns: Array = []
 	var wall_count: int = 0
 	
@@ -230,37 +229,13 @@ func summon_row_obstacles() -> void:
 	# For loop for each row index
 	for num in [-2, -1, 0, 1, 2]:
 		if randi_range(1, 100) <= percentage_obstacle_spawned:
-			if taken_rows.size() >= 5:
-				break
-			
 			var obstacle_packed = obstacles_to_spawn.pick_random()
 			var obstacle_instance = obstacle_packed.instantiate() as Obstacle
-			
-			var available_rows: Array = []
-			for r in obstacle_instance.possible_main_rows:
-				if not (r in taken_rows):
-					available_rows.append(r)
-			
-			if available_rows.is_empty():
-				obstacle_instance.queue_free()
-				continue
-			
+
 			row_reference.add_child(obstacle_instance)
 			connect_obstacle(obstacle_instance, row_reference)
-			
-			var main_row = available_rows.pick_random()
-			var current_row: int = main_row
-			taken_rows.append(current_row)
-			
-			for row_num in obstacle_instance.Row_Count - 1:
-				if obstacle_instance.direction_stretched == "Right":
-					current_row += 1
-				elif obstacle_instance.direction_stretched == "Left":
-					current_row -= 1
-				taken_rows.append(current_row)
-			
 			obstacle_instance.position.x = num * 3.0
-			
+
 			if obstacle_instance.dodge_capabilities == "False":
 				wall_count += 1
 				wall_spawns.append(obstacle_instance)

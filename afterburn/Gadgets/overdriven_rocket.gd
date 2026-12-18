@@ -4,7 +4,6 @@ extends GadgetBase
 
 
 func _init() -> void:
-	gadget_name = "Overdriven Rocket"
 	gadget_id = "overdriven_rocket"
 	cooldown_crystals_required = 1
 

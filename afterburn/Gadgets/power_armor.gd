@@ -8,7 +8,6 @@ extends GadgetBase
 
 
 func _init() -> void:
-	gadget_name = "Power Armor"
 	gadget_id = "power_armor"
 	cooldown_crystals_required = 4
 
@@ -31,10 +30,6 @@ func activate_ability(player: Node3D, power_manager: Node, is_from_loadout: bool
 			existing.is_from_loadout = false
 			existing.hits_remaining = max_hits
 			existing.max_hits = max_hits
-		else:
-			existing.hits_remaining = target_hits
-			existing.max_hits = max_hits
-			existing.is_from_loadout = true
 		return
 
 	var active_armor = PowerArmorInstance.new()

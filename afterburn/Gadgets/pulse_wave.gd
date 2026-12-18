@@ -11,7 +11,6 @@ extends GadgetBase
 
 
 func _init() -> void:
-	gadget_name = "Pulse Wave"
 	gadget_id = "pulse_wave"
 
 
