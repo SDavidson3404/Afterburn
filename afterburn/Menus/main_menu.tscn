@@ -160,6 +160,14 @@ theme_override_styles/pressed = SubResource("StyleBoxFlat_r8tgl")
 theme_override_styles/hover = SubResource("StyleBoxFlat_her67")
 text = "Leaderboard"
 
+[node name="Credits" type="Button" parent="Menu/PanelContainer/VBoxContainer" unique_id=1856628485]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_fnnny")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_r8tgl")
+theme_override_styles/hover = SubResource("StyleBoxFlat_her67")
+text = "Credits"
+
 [node name="Quit" type="Button" parent="Menu/PanelContainer/VBoxContainer" unique_id=1729521862]
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
@@ -168,17 +176,7 @@ theme_override_styles/pressed = SubResource("StyleBoxFlat_r8tgl")
 theme_override_styles/hover = SubResource("StyleBoxFlat_her67")
 text = "Quit"
 
-[node name="Credits" type="Button" parent="Menu/PanelContainer/VBoxContainer" unique_id=1856628485]
-layout_mode = 2
-theme_override_font_sizes/font_size = 24
-theme_override_styles/normal = SubResource("StyleBoxFlat_fnnny")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_r8tgl")
-theme_override_styles/hover = SubResource("StyleBoxFlat_her67")
-text = "Credits
-"
-
 [node name="Stats" type="CanvasLayer" parent="." unique_id=964057081]
-visible = false
 
 [node name="StatsPanel" type="PanelContainer" parent="Stats" unique_id=1909766522]
 visible = false
@@ -210,9 +208,9 @@ theme_override_font_sizes/font_size = 15
 text = "Loading stats..."
 
 [node name="Leaderboard" type="CanvasLayer" parent="." unique_id=1369351048]
-visible = false
 
 [node name="LeaderboardPanel" type="PanelContainer" parent="Leaderboard" unique_id=77991920]
+visible = false
 offset_left = 570.0
 offset_top = 320.0
 offset_right = 1135.0
@@ -242,9 +240,9 @@ fit_content = true
 scroll_active = false
 
 [node name="Settings" type="CanvasLayer" parent="." unique_id=1544946233]
-visible = false
 
 [node name="SettingPanel" type="PanelContainer" parent="Settings" unique_id=1978109876]
+visible = false
 offset_left = 9.0
 offset_top = 11.0
 offset_right = 368.0
@@ -427,6 +425,7 @@ horizontal_alignment = 1
 [node name="HBoxContainer" type="HBoxContainer" parent="Credits/PanelContainer/VBoxContainer2" unique_id=1834025953]
 layout_mode = 2
 offset_transform_enabled = true
+theme_override_constants/separation = 28
 alignment = 1
 
 [node name="PanelContainer" type="PanelContainer" parent="Credits/PanelContainer/VBoxContainer2/HBoxContainer" unique_id=510043406]
@@ -480,8 +479,8 @@ horizontal_alignment = 1
 [connection signal="pressed" from="Menu/PanelContainer/VBoxContainer/Stats" to="." method="_on_stats_pressed"]
 [connection signal="pressed" from="Menu/PanelContainer/VBoxContainer/Shop" to="." method="_on_shop_pressed"]
 [connection signal="pressed" from="Menu/PanelContainer/VBoxContainer/Leaderboard" to="." method="_on_leaderboard_pressed"]
-[connection signal="pressed" from="Menu/PanelContainer/VBoxContainer/Quit" to="." method="_on_quit_pressed"]
 [connection signal="pressed" from="Menu/PanelContainer/VBoxContainer/Credits" to="." method="_on_credits_pressed"]
+[connection signal="pressed" from="Menu/PanelContainer/VBoxContainer/Quit" to="." method="_on_quit_pressed"]
 [connection signal="value_changed" from="Settings/SettingPanel/VBoxContainer/HSlider" to="." method="_on_h_slider_value_changed"]
 [connection signal="item_selected" from="Settings/SettingPanel/VBoxContainer/GadgetMenu" to="." method="_on_gadget_menu_item_selected"]
 [connection signal="bought" from="Shop" to="." method="_on_shop_bought"]

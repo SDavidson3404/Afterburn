@@ -9,6 +9,7 @@ extends Node2D
 @export var scores_label: RichTextLabel
 @export var res_label: Label
 @export var h_slider: HSlider
+@export var credits: CanvasLayer
 var reset_confirm_layer: CanvasLayer = null
 var how_to_play_layer: CanvasLayer = null
 var _htp_title_label: Label = null
@@ -18,6 +19,13 @@ var _htp_prev_button: Button = null
 var _htp_next_button: Button = null
 var _htp_page_label: Label = null
 var _htp_current_page: int = 0
+var _credits_title_label: Label = null
+var _credits_page_1: Control = null
+var _credits_page_2: Control = null
+var _credits_prev_button: Button = null
+var _credits_next_button: Button = null
+var _credits_page_label: Label = null
+var _credits_current_page: int = 0
 
 const PLACE_NAMES: Array[String] = [
 	"1st Place:",
@@ -50,6 +58,7 @@ func _ready() -> void:
 	_update_leaderboard_display()
 	_setup_reset_unlocks_ui()
 	_setup_how_to_play_ui()
+	_setup_credits_ui()
 
 
 func _on_quit_pressed() -> void:
@@ -292,8 +301,11 @@ func _on_reset_confirm_yes_pressed() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if event.is_action_pressed("ESC") and how_to_play_layer and how_to_play_layer.visible:
-		how_to_play_layer.hide()
+	if event.is_action_pressed("ESC"):
+		if how_to_play_layer and how_to_play_layer.visible:
+			how_to_play_layer.hide()
+		elif credits and credits.visible:
+			credits.hide()
 
 
 func _on_how_to_play_pressed() -> void:
@@ -616,7 +628,145 @@ func _make_htp_button(label_text: String) -> Button:
 
 
 func _on_credits_pressed() -> void:
+	if not credits:
+		return
 	if credits.visible:
 		credits.hide()
 	else:
+		_show_credits_page(0)
 		credits.show()
+		var backdrop := credits.get_node_or_null("CreditsBackdrop") as Control
+		if backdrop:
+			backdrop.grab_focus()
+
+
+func _show_credits_page(page_index: int) -> void:
+	_credits_current_page = clampi(page_index, 0, 1)
+	var on_first_page: bool = (_credits_current_page == 0)
+
+	if _credits_page_1:
+		_credits_page_1.visible = on_first_page
+	if _credits_page_2:
+		_credits_page_2.visible = not on_first_page
+	if _credits_title_label:
+		_credits_title_label.text = "Credits" if on_first_page else "Sources Cited"
+	if _credits_prev_button:
+		_credits_prev_button.disabled = on_first_page
+	if _credits_next_button:
+		_credits_next_button.disabled = not on_first_page
+	if _credits_page_label:
+		_credits_page_label.text = "Page %d / 2" % (_credits_current_page + 1)
+
+
+func _setup_credits_ui() -> void:
+	if not credits:
+		return
+
+	# Match HowToPlayLayer so Credits renders above Menu, Stats, Leaderboard, Settings, and Shop
+	credits.layer = 15
+
+	# Full-screen dimmed backdrop behind PanelContainer that blocks mouse clicks & keyboard focus
+	if not credits.has_node("CreditsBackdrop"):
+		var backdrop := ColorRect.new()
+		backdrop.name = "CreditsBackdrop"
+		backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
+		backdrop.color = Color(0.0, 0.0, 0.0, 0.78)
+		backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
+		backdrop.focus_mode = Control.FOCUS_ALL
+		backdrop.focus_neighbor_left = NodePath(".")
+		backdrop.focus_neighbor_right = NodePath(".")
+		backdrop.focus_neighbor_top = NodePath(".")
+		backdrop.focus_neighbor_bottom = NodePath(".")
+		backdrop.focus_next = NodePath(".")
+		backdrop.focus_previous = NodePath(".")
+		credits.add_child(backdrop)
+		credits.move_child(backdrop, 0)
+
+	var credits_panel := get_node_or_null("Credits/PanelContainer") as PanelContainer
+	if credits_panel:
+		credits_panel.custom_minimum_size = Vector2(830, 485)
+
+	var credits_vbox := get_node_or_null("Credits/PanelContainer/VBoxContainer2") as VBoxContainer
+	if not credits_vbox or credits_vbox.has_node("CreditsPage1"):
+		return
+
+	credits_vbox.add_theme_constant_override("separation", 16)
+	_credits_title_label = credits_vbox.get_node_or_null("Label") as Label
+
+	# --- PAGE 1: CREDITS (existing scene nodes) ---
+	_credits_page_1 = VBoxContainer.new()
+	_credits_page_1.name = "CreditsPage1"
+	_credits_page_1.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_credits_page_1.add_theme_constant_override("separation", 16)
+	credits_vbox.add_child(_credits_page_1)
+
+	var credits_hbox := credits_vbox.get_node_or_null("HBoxContainer")
+	if credits_hbox:
+		credits_vbox.remove_child(credits_hbox)
+		_credits_page_1.add_child(credits_hbox)
+
+	var thanks_label := credits_vbox.get_node_or_null("Label2")
+	if thanks_label:
+		credits_vbox.remove_child(thanks_label)
+		_credits_page_1.add_child(thanks_label)
+
+	# --- PAGE 2: SOURCES CITED (empty for now) ---
+	var page_2_scroll := ScrollContainer.new()
+	page_2_scroll.name = "CreditsPage2"
+	page_2_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	page_2_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_credits_page_2 = page_2_scroll
+	credits_vbox.add_child(page_2_scroll)
+
+	var sources_margin := MarginContainer.new()
+	sources_margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sources_margin.add_theme_constant_override("margin_left", 24)
+	sources_margin.add_theme_constant_override("margin_right", 24)
+	page_2_scroll.add_child(sources_margin)
+
+	var sources_vbox := VBoxContainer.new()
+	sources_vbox.name = "SourcesList"
+	sources_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sources_vbox.add_theme_constant_override("separation", 10)
+	sources_margin.add_child(sources_vbox)
+
+	# --- FOOTER NAVIGATION ---
+	var footer_margin := MarginContainer.new()
+	footer_margin.name = "CloseFooter"
+	footer_margin.add_theme_constant_override("margin_left", 20)
+	footer_margin.add_theme_constant_override("margin_right", 20)
+	footer_margin.add_theme_constant_override("margin_bottom", 16)
+	credits_vbox.add_child(footer_margin)
+
+	var footer := HBoxContainer.new()
+	footer.add_theme_constant_override("separation", 12)
+	footer_margin.add_child(footer)
+
+	_credits_prev_button = _make_htp_button("< Credits")
+	_credits_prev_button.focus_mode = Control.FOCUS_NONE
+	_credits_prev_button.pressed.connect(func(): _show_credits_page(_credits_current_page - 1))
+	footer.add_child(_credits_prev_button)
+
+	_credits_page_label = Label.new()
+	_credits_page_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_credits_page_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_credits_page_label.add_theme_font_size_override("font_size", 18)
+	footer.add_child(_credits_page_label)
+
+	_credits_next_button = _make_htp_button("Sources Cited >")
+	_credits_next_button.focus_mode = Control.FOCUS_NONE
+	_credits_next_button.pressed.connect(func(): _show_credits_page(_credits_current_page + 1))
+	footer.add_child(_credits_next_button)
+
+	var close_button := _make_htp_button("Close")
+	close_button.custom_minimum_size = Vector2(110, 40)
+	close_button.focus_mode = Control.FOCUS_NONE
+	close_button.pressed.connect(_on_credits_close_pressed)
+	footer.add_child(close_button)
+
+	_show_credits_page(0)
+
+
+func _on_credits_close_pressed() -> void:
+	if credits:
+		credits.hide()
