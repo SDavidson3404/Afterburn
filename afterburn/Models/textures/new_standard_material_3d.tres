@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://ds6s4kcfh7ynd"]
+
+[ext_resource type="Texture2D" uid="uid://cd8ngjp5du0ce" path="res://Models/textures/Road.png" id="1_p73w7"]
+
+[resource]
+albedo_texture = ExtResource("1_p73w7")
+metallic = 1.0
+metallic_specular = 0.84
+metallic_texture = ExtResource("1_p73w7")

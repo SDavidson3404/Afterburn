@@ -69,7 +69,19 @@ corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
 
-[node name="Main Menu" type="Node2D" unique_id=751866201 node_paths=PackedStringArray("stats_label", "stats_panel", "leaderboard_panel", "setting_panel", "shop", "gadget_menu", "scores_label", "res_label", "h_slider")]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bicw8"]
+bg_color = Color(0, 0, 0, 0.6156863)
+border_width_left = 5
+border_width_top = 5
+border_width_right = 5
+border_width_bottom = 5
+border_color = Color(0, 1, 1, 1)
+corner_radius_top_left = 30
+corner_radius_top_right = 30
+corner_radius_bottom_right = 30
+corner_radius_bottom_left = 30
+
+[node name="Main Menu" type="Node2D" unique_id=751866201 node_paths=PackedStringArray("stats_label", "stats_panel", "leaderboard_panel", "setting_panel", "shop", "gadget_menu", "scores_label", "res_label", "h_slider", "credits")]
 script = ExtResource("1_jf8mj")
 stats_label = NodePath("Stats/StatsPanel/VBoxContainer/StatsLabel")
 stats_panel = NodePath("Stats/StatsPanel")
@@ -80,14 +92,15 @@ gadget_menu = NodePath("Settings/SettingPanel/VBoxContainer/GadgetMenu")
 scores_label = NodePath("Leaderboard/LeaderboardPanel/VBoxContainer/Scores")
 res_label = NodePath("Settings/SettingPanel/VBoxContainer/ResLabel")
 h_slider = NodePath("Settings/SettingPanel/VBoxContainer/HSlider")
+credits = NodePath("Credits")
 
 [node name="Menu" type="CanvasLayer" parent="." unique_id=1958796577]
 
 [node name="PanelContainer" type="PanelContainer" parent="Menu" unique_id=1204682936]
 offset_left = 13.0
-offset_top = 274.0
+offset_top = 239.0
 offset_right = 550.0
-offset_bottom = 626.0
+offset_bottom = 628.0
 
 [node name="VBoxContainer" type="VBoxContainer" parent="Menu/PanelContainer" unique_id=362749381]
 layout_mode = 2
@@ -155,7 +168,17 @@ theme_override_styles/pressed = SubResource("StyleBoxFlat_r8tgl")
 theme_override_styles/hover = SubResource("StyleBoxFlat_her67")
 text = "Quit"
 
+[node name="Credits" type="Button" parent="Menu/PanelContainer/VBoxContainer" unique_id=1856628485]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_fnnny")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_r8tgl")
+theme_override_styles/hover = SubResource("StyleBoxFlat_her67")
+text = "Credits
+"
+
 [node name="Stats" type="CanvasLayer" parent="." unique_id=964057081]
+visible = false
 
 [node name="StatsPanel" type="PanelContainer" parent="Stats" unique_id=1909766522]
 visible = false
@@ -187,9 +210,9 @@ theme_override_font_sizes/font_size = 15
 text = "Loading stats..."
 
 [node name="Leaderboard" type="CanvasLayer" parent="." unique_id=1369351048]
+visible = false
 
 [node name="LeaderboardPanel" type="PanelContainer" parent="Leaderboard" unique_id=77991920]
-visible = false
 offset_left = 570.0
 offset_top = 320.0
 offset_right = 1135.0
@@ -219,13 +242,13 @@ fit_content = true
 scroll_active = false
 
 [node name="Settings" type="CanvasLayer" parent="." unique_id=1544946233]
+visible = false
 
 [node name="SettingPanel" type="PanelContainer" parent="Settings" unique_id=1978109876]
-visible = false
 offset_left = 9.0
 offset_top = 11.0
 offset_right = 368.0
-offset_bottom = 258.0
+offset_bottom = 234.0
 
 [node name="VBoxContainer" type="VBoxContainer" parent="Settings/SettingPanel" unique_id=1737697485]
 layout_mode = 2
@@ -269,14 +292,14 @@ coin_label = NodePath("PanelContainer/VBoxContainer/CoinLabel")
 offset_left = 382.0
 offset_top = 14.0
 offset_right = 776.0
-offset_bottom = 258.0
+offset_bottom = 234.0
 
 [node name="VBoxContainer" type="VBoxContainer" parent="Shop/PanelContainer" unique_id=933848067]
 layout_mode = 2
 
 [node name="CoinLabel" type="Label" parent="Shop/PanelContainer/VBoxContainer" unique_id=1759318609]
 layout_mode = 2
-theme_override_font_sizes/font_size = 36
+theme_override_font_sizes/font_size = 32
 text = "Coins: 0"
 horizontal_alignment = 1
 
@@ -330,7 +353,7 @@ layout_mode = 2
 [node name="PulseButton" type="Button" parent="Shop/PanelContainer/VBoxContainer/ItemsContainer/Buttons" unique_id=785167320]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 18
 theme_override_styles/normal = SubResource("StyleBoxFlat_1k3a8")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_405oi")
 theme_override_styles/hover = SubResource("StyleBoxFlat_ygn46")
@@ -382,6 +405,75 @@ theme_override_styles/disabled = SubResource("StyleBoxFlat_ygn46")
 theme_override_styles/focus = SubResource("StyleBoxFlat_ygn46")
 text = "500"
 
+[node name="Credits" type="CanvasLayer" parent="." unique_id=636728471]
+visible = false
+
+[node name="PanelContainer" type="PanelContainer" parent="Credits" unique_id=565657430]
+offset_left = 129.0
+offset_top = 100.0
+offset_right = 959.0
+offset_bottom = 511.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_bicw8")
+
+[node name="VBoxContainer2" type="VBoxContainer" parent="Credits/PanelContainer" unique_id=1855180408]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Credits/PanelContainer/VBoxContainer2" unique_id=1677639154]
+layout_mode = 2
+theme_override_font_sizes/font_size = 50
+text = "Credits"
+horizontal_alignment = 1
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Credits/PanelContainer/VBoxContainer2" unique_id=1834025953]
+layout_mode = 2
+offset_transform_enabled = true
+alignment = 1
+
+[node name="PanelContainer" type="PanelContainer" parent="Credits/PanelContainer/VBoxContainer2/HBoxContainer" unique_id=510043406]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_bicw8")
+
+[node name="Label" type="Label" parent="Credits/PanelContainer/VBoxContainer2/HBoxContainer/PanelContainer" unique_id=1913057417]
+layout_mode = 2
+text = "
+     MODELS BY:
+
+      Chloe Donelson
+      Benjamin (Sydney) Davidson     
+"
+
+[node name="PanelContainer2" type="PanelContainer" parent="Credits/PanelContainer/VBoxContainer2/HBoxContainer" unique_id=1530811519]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_bicw8")
+
+[node name="Label" type="Label" parent="Credits/PanelContainer/VBoxContainer2/HBoxContainer/PanelContainer2" unique_id=768198466]
+layout_mode = 2
+text = "
+     CODE AND GAME DESIGN BY:
+
+      Cole Turpin
+      Benjamin (Sydney) Davidson     
+"
+
+[node name="PanelContainer3" type="PanelContainer" parent="Credits/PanelContainer/VBoxContainer2/HBoxContainer" unique_id=120968497]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_bicw8")
+
+[node name="Label" type="Label" parent="Credits/PanelContainer/VBoxContainer2/HBoxContainer/PanelContainer3" unique_id=543648113]
+layout_mode = 2
+text = "
+     SOUNDS BY:
+
+      Connor West     
+"
+
+[node name="Label2" type="Label" parent="Credits/PanelContainer/VBoxContainer2" unique_id=2116679032]
+layout_mode = 2
+theme_override_font_sizes/font_size = 50
+text = "Thanks for playing...
+AFTERBURN!"
+horizontal_alignment = 1
+
 [connection signal="pressed" from="Menu/PanelContainer/VBoxContainer/Start Game" to="." method="_on_start_game_pressed"]
 [connection signal="pressed" from="Menu/PanelContainer/VBoxContainer/How to Play" to="." method="_on_how_to_play_pressed"]
 [connection signal="pressed" from="Menu/PanelContainer/VBoxContainer/Settings" to="." method="_on_settings_pressed"]
@@ -389,6 +481,7 @@ text = "500"
 [connection signal="pressed" from="Menu/PanelContainer/VBoxContainer/Shop" to="." method="_on_shop_pressed"]
 [connection signal="pressed" from="Menu/PanelContainer/VBoxContainer/Leaderboard" to="." method="_on_leaderboard_pressed"]
 [connection signal="pressed" from="Menu/PanelContainer/VBoxContainer/Quit" to="." method="_on_quit_pressed"]
+[connection signal="pressed" from="Menu/PanelContainer/VBoxContainer/Credits" to="." method="_on_credits_pressed"]
 [connection signal="value_changed" from="Settings/SettingPanel/VBoxContainer/HSlider" to="." method="_on_h_slider_value_changed"]
 [connection signal="item_selected" from="Settings/SettingPanel/VBoxContainer/GadgetMenu" to="." method="_on_gadget_menu_item_selected"]
 [connection signal="bought" from="Shop" to="." method="_on_shop_bought"]

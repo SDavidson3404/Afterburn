@@ -1,0 +1,36 @@
+[gd_scene format=3 uid="uid://cnplaiukmjpft"]
+
+[ext_resource type="PackedScene" uid="uid://cc6hcj7vfuv43" path="res://Models/Scaffolding.blend" id="1_vvt0p"]
+[ext_resource type="Material" uid="uid://ds6s4kcfh7ynd" path="res://Models/textures/new_standard_material_3d.tres" id="2_rkh72"]
+
+[node name="Scaffolding" unique_id=1435240400 instance=ExtResource("1_vvt0p")]
+
+[node name="Cylinder" parent="." index="0" unique_id=1564123473]
+surface_material_override/0 = ExtResource("2_rkh72")
+
+[node name="Cylinder_001" parent="." index="1" unique_id=89563602]
+surface_material_override/0 = ExtResource("2_rkh72")
+
+[node name="Cylinder_002" parent="." index="2" unique_id=1613598922]
+surface_material_override/0 = ExtResource("2_rkh72")
+
+[node name="Cylinder_003" parent="." index="3" unique_id=1365510845]
+surface_material_override/0 = ExtResource("2_rkh72")
+
+[node name="Cylinder_004" parent="." index="4" unique_id=2072368788]
+surface_material_override/0 = ExtResource("2_rkh72")
+
+[node name="Cylinder_005" parent="." index="5" unique_id=676298438]
+surface_material_override/0 = ExtResource("2_rkh72")
+
+[node name="Cylinder_006" parent="." index="6" unique_id=1375165381]
+surface_material_override/0 = ExtResource("2_rkh72")
+
+[node name="Cylinder_007" parent="." index="7" unique_id=737763438]
+surface_material_override/0 = ExtResource("2_rkh72")
+
+[node name="Cylinder_008" parent="." index="8" unique_id=1158534823]
+surface_material_override/0 = ExtResource("2_rkh72")
+
+[node name="Cylinder_009" parent="." index="9" unique_id=1502690676]
+surface_material_override/0 = ExtResource("2_rkh72")

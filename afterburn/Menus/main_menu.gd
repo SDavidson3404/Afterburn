@@ -613,3 +613,10 @@ func _make_htp_button(label_text: String) -> Button:
 	btn.add_theme_stylebox_override("pressed", pressed)
 	btn.add_theme_stylebox_override("disabled", disabled)
 	return btn
+
+
+func _on_credits_pressed() -> void:
+	if credits.visible:
+		credits.hide()
+	else:
+		credits.show()

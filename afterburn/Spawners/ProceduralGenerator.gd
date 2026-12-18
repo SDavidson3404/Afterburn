@@ -235,7 +235,6 @@ func summon_row_obstacles() -> void:
 			row_reference.add_child(obstacle_instance)
 			connect_obstacle(obstacle_instance, row_reference)
 			obstacle_instance.position.x = num * 3.0
-
 			if obstacle_instance.dodge_capabilities == "False":
 				wall_count += 1
 				wall_spawns.append(obstacle_instance)

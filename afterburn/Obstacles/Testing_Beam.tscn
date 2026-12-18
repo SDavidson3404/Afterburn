@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://djqnjrko7x4rj"]
 
 [ext_resource type="Script" uid="uid://dqg6mc2gc5tsw" path="res://Obstacles/Obstacle.gd" id="1_mjqo8"]
-[ext_resource type="PackedScene" uid="uid://cq1dcnm8ik3cm" path="res://Models/New Models/rocks.tscn" id="2_xng24"]
+[ext_resource type="PackedScene" uid="uid://3tyhwxwupelo" path="res://Models/drone.tscn" id="2_xng24"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_jp6wc"]
 size = Vector3(3, 2, 3)
@@ -15,5 +15,5 @@ possible_main_rows = Array[int]([1, 2, 3, 4, 5])
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9108679, 0)
 shape = SubResource("BoxShape3D_jp6wc")
 
-[node name="Scaffolding_Beam" parent="." unique_id=1568645191 instance=ExtResource("2_xng24")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.166899, -1)
+[node name="drone" parent="." unique_id=1061923335 instance=ExtResource("2_xng24")]
+transform = Transform3D(-3.059797e-08, 0, -0.7, 0, 0.7, 0, 0.7, 0, -3.059797e-08, 0, 0.8117833, -0.51463664)
