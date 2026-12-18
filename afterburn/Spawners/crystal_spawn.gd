@@ -35,12 +35,14 @@ var _is_waiting_to_spawn: bool = false
 func _ready() -> void:
 	_calculate_and_start_spawn_timer()
 
+
 ## Safely extracts the player's physical CharacterBody3D node or returns the root player node.
 func _get_player_body() -> Node3D:
 	if not player:
 		return null
 	var body_node = player.get("body")
 	return body_node as Node3D if body_node else player
+
 
 func _process(delta: float) -> void:
 	if not power or not power.get("is_run_active"):
@@ -67,6 +69,7 @@ func _process(delta: float) -> void:
 			_is_waiting_to_spawn = false
 			spawn_crystal()
 
+
 ## Projects and instantiates a new fuel crystal ahead of the player in 3D space.
 func spawn_crystal() -> void:
 	if not crystal_scene or is_instance_valid(_active_crystal):
@@ -88,28 +91,22 @@ func spawn_crystal() -> void:
 	# Query dynamic spawn distance scaled to current forward speed
 	var spawn_distance: float = power.get_current_spawn_distance() if power and power.has_method("get_current_spawn_distance") else 45.0
 
-	# Pick a random lane index and convert to symmetric X-coordinate offset
-	var random_lane: int = randi() % total_lanes
-	@warning_ignore("integer_division")
-	var lane_offset_index: int = random_lane - (total_lanes / 2)
-	var x_offset: float = lane_offset_index * lane_width
-
-	# Project position forward along player transform basis
+	# Project position forward along player transform basis, then pick a lane without a Wall
 	var spawn_pos: Vector3 = target_body.global_position
 	spawn_pos += -target_body.global_transform.basis.z * spawn_distance
-	spawn_pos.x = x_offset
+	spawn_pos.x = _pick_safe_lane_x(spawn_pos.z)
 	spawn_pos.y = 1.8 # Uniform height ensuring slide & jump pickup consistency
 
 	crystal.global_position = spawn_pos
-	
-	# Terminal Debug Log
-	print("[ITEM SPAWN] Power Crystal spawned at position: ", crystal.global_position, " (Lane: ", random_lane + 1, ")")
+
+
 
 func _on_crystal_tree_exited() -> void:
 	if _active_crystal == null: # Already cleared by pickup or miss
 		return
 	_active_crystal = null
 	_calculate_and_start_spawn_timer()
+
 
 ## Callback triggered when player collects the active crystal.
 func on_crystal_collected() -> void:
@@ -120,18 +117,19 @@ func on_crystal_collected() -> void:
 		DatabaseManager.add_crystal()
 	_calculate_and_start_spawn_timer()
 
+
 ## Callback triggered when active crystal passes behind player uncollected.
 func on_crystal_missed() -> void:
-	if is_instance_valid(_active_crystal):
-		print("[ITEM MISSED] Power Crystal missed at position: ", _active_crystal.global_position)
 	_clear_active_crystal()
 	_calculate_and_start_spawn_timer()
+
 
 ## Frees active crystal node from memory and clears local reference.
 func _clear_active_crystal() -> void:
 	if is_instance_valid(_active_crystal):
 		_active_crystal.queue_free()
 		_active_crystal = null
+
 
 ## Calculates spawn timer delay factoring in random drain bounds, invincibility, and reaction time.
 func _calculate_and_start_spawn_timer() -> void:
@@ -145,3 +143,40 @@ func _calculate_and_start_spawn_timer() -> void:
 	# Only subtract reaction_time; active invincibility holds the timer in _process()
 	_spawn_timer = maxf(0.05, target_drain_time - reaction_time)
 	_is_waiting_to_spawn = true
+
+
+## Picks a random lane X offset at spawn_z that does not overlap any tall Wall obstacle.
+func _pick_safe_lane_x(spawn_z: float) -> float:
+	var candidate_lanes: Array[int] = []
+	for i in range(total_lanes):
+		candidate_lanes.append(i)
+	candidate_lanes.shuffle()
+
+	@warning_ignore("integer_division")
+	var half_lanes: int = total_lanes / 2
+	for lane in candidate_lanes:
+		var x_offset: float = (lane - half_lanes) * lane_width
+		if not _is_blocked_by_wall(x_offset, spawn_z):
+			return x_offset
+
+	return (candidate_lanes[0] - half_lanes) * lane_width
+
+
+## Returns true if a Wall (dodge_capabilities == "False") occupies the given lane and Z range.
+func _is_blocked_by_wall(x_pos: float, z_pos: float) -> bool:
+	const WALL_Z_CLEARANCE: float = 3.0 # Wall half-depth (1.5) + pickup/player clearance (1.5)
+
+	for obs in get_tree().get_nodes_in_group("Obstacles"):
+		if not is_instance_valid(obs) or obs.is_queued_for_deletion():
+			continue
+		if obs is Obstacle and obs.dodge_capabilities == "False":
+			if absf(obs.global_position.z - z_pos) <= WALL_Z_CLEARANCE:
+				var min_x: float = obs.global_position.x - (lane_width * 0.5)
+				var max_x: float = obs.global_position.x + (lane_width * 0.5)
+				if obs.direction_stretched == "Right":
+					max_x += (obs.Row_Count - 1) * lane_width
+				elif obs.direction_stretched == "Left":
+					min_x -= (obs.Row_Count - 1) * lane_width
+				if x_pos >= min_x and x_pos <= max_x:
+					return true
+	return false

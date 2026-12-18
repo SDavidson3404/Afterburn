@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://bmow7m7kh04qk"
+path="res://.godot/imported/Rocket.mp3-3b642fe23d44890a6cdc2a5c3a79e49b.mp3str"
+
+[deps]
+
+source_file="res://Sound Effects/Rocket.mp3"
+dest_files=["res://.godot/imported/Rocket.mp3-3b642fe23d44890a6cdc2a5c3a79e49b.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

@@ -6,7 +6,7 @@
 [node name="Node3D" type="Node3D" unique_id=1773188222]
 
 [node name="Road" parent="." unique_id=902744829 instance=ExtResource("1_cufop")]
-transform = Transform3D(-2.1855694e-08, 0, 0.8, 0, 0.5, 0, -0.5, 0, -3.4969112e-08, -1, 0, -150)
+transform = Transform3D(-2.1855694e-08, 0, 1, 0, 0.5, 0, -0.5, 0, -4.371139e-08, -1, 0, -150)
 
 [node name="Buildings2" parent="." unique_id=1957429199 instance=ExtResource("2_rgo64")]
 transform = Transform3D(3.3767049e-07, 0, -2.575, 0, 2.575, 0, 2.575, 0, 3.3767049e-07, -18.02858, 31.66668, -22.238014)

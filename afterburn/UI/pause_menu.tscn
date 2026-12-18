@@ -2,10 +2,14 @@
 
 [ext_resource type="Script" uid="uid://dljpb4188sy1c" path="res://UI/pause_menu.gd" id="1_pause"]
 
-[node name="PauseMenu" type="CanvasLayer" unique_id=2121022490]
+[node name="PauseMenu" type="CanvasLayer" unique_id=2121022490 node_paths=PackedStringArray("pause_panel", "resume_button", "exit_button", "countdown_label")]
 process_mode = 3
 layer = 10
 script = ExtResource("1_pause")
+pause_panel = NodePath("Control/PausePanel")
+resume_button = NodePath("Control/PausePanel/VBoxContainer/ResumeButton")
+exit_button = NodePath("Control/PausePanel/VBoxContainer/ExitButton")
+countdown_label = NodePath("Control/CountdownLabel")
 
 [node name="Control" type="Control" parent="." unique_id=1652374794]
 layout_mode = 3

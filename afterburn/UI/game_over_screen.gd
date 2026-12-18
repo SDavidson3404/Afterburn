@@ -3,9 +3,9 @@ extends CanvasLayer
 ## Maximum characters allowed for leaderboard name entry.
 @export var max_name_length: int = 16
 
-@onready var respawn_button: Button = $Control/VBoxContainer/RespawnButton
-@onready var menu_button: Button = $Control/VBoxContainer/MenuButton
-@onready var stats_label: Label = $Control/VBoxContainer/StatsLabel if has_node("Control/VBoxContainer/StatsLabel") else null
+@export var respawn_button: Button
+@export var menu_button: Button
+@export var stats_label: Label
 
 # Dynamically ensured UI nodes for Top 10 Leaderboard name entry
 var name_entry_box: VBoxContainer = null
@@ -21,6 +21,11 @@ func _ready() -> void:
 	process_mode = PROCESS_MODE_ALWAYS
 	hide()
 	_ensure_name_entry_ui()
+	
+	if respawn_button:
+		respawn_button.pressed.connect(_on_respawn_pressed)
+	if menu_button:
+		menu_button.pressed.connect(_on_menu_pressed)
 
 
 ## Displays the Game Over screen, populates run stats, and prompts for a name if Top 10 is reached.
@@ -72,13 +77,13 @@ func _check_and_prompt_leaderboard() -> void:
 		name_input.editable = true
 		submit_button.disabled = false
 		submit_button.show()
-
+		
 		# Hide navigation buttons until the player submits their leaderboard name
 		if respawn_button:
 			respawn_button.hide()
 		if menu_button:
 			menu_button.hide()
-
+			
 		call_deferred("_grab_name_input_focus")
 	else:
 		name_entry_box.hide()
@@ -209,4 +214,4 @@ func _on_respawn_pressed() -> void:
 func _on_menu_pressed() -> void:
 	hide()
 	get_tree().paused = false
-	get_tree().change_scene_to_file("res://Menus/main_menu.tscn")
+	get_tree().change_scene_to_file("uid://lipxi2n8t1a2")

@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://cq1dcnm8ik3cm"]
+
+[ext_resource type="PackedScene" uid="uid://bt1nnq5apc7cv" path="res://Models/New Models/Scaffolding_Beam.blend" id="1_hlxe2"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_anmgp"]
+albedo_color = Color(0.61745477, 0.61745477, 0.6174547, 1)
+emission_enabled = true
+emission = Color(0.41215247, 0.41215247, 0.41215247, 1)
+emission_energy_multiplier = 0.3
+
+[node name="Scaffolding_Beam" unique_id=1568645191 instance=ExtResource("1_hlxe2")]
+
+[node name="Cube_001" parent="." index="0" unique_id=320847344]
+surface_material_override/0 = SubResource("StandardMaterial3D_anmgp")

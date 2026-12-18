@@ -1,0 +1,38 @@
+[gd_scene format=3 uid="uid://3tyhwxwupelo"]
+
+[ext_resource type="PackedScene" uid="uid://dt66kp3t2fgx3" path="res://Models/drone.blend" id="1_4jy2e"]
+[ext_resource type="Material" uid="uid://ds6s4kcfh7ynd" path="res://Models/textures/new_standard_material_3d.tres" id="2_svdp7"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_r8tgl"]
+albedo_color = Color(0, 0, 0, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_elo0y"]
+emission_enabled = true
+emission = Color(1, 0, 0, 1)
+emission_energy_multiplier = 6.98
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fnnny"]
+albedo_color = Color(0.47058824, 0, 0, 1)
+
+[node name="drone" unique_id=1061923335 instance=ExtResource("1_4jy2e")]
+
+[node name="Cube" parent="." index="0" unique_id=1520877577]
+surface_material_override/0 = SubResource("StandardMaterial3D_r8tgl")
+
+[node name="Cylinder" parent="." index="1" unique_id=1638154316]
+surface_material_override/0 = SubResource("StandardMaterial3D_elo0y")
+
+[node name="Cylinder_003" parent="." index="2" unique_id=1822388258]
+surface_material_override/0 = ExtResource("2_svdp7")
+
+[node name="Cube_001" parent="." index="3" unique_id=1797766951]
+surface_material_override/0 = SubResource("StandardMaterial3D_fnnny")
+
+[node name="Cylinder_001" parent="." index="4" unique_id=166702376]
+surface_material_override/0 = ExtResource("2_svdp7")
+
+[node name="Cylinder_002" parent="." index="5" unique_id=409378126]
+surface_material_override/0 = ExtResource("2_svdp7")
+
+[node name="Cylinder_004" parent="." index="6" unique_id=634672516]
+surface_material_override/0 = ExtResource("2_svdp7")
