@@ -1,0 +1,72 @@
+[gd_scene format=3 uid="uid://bwj2bptkvdm8i"]
+
+[ext_resource type="PackedScene" uid="uid://ccpgp1ljryukh" path="res://Models/New Models/robotWip.blend" id="1_pwos5"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_idi3a"]
+emission_enabled = true
+emission = Color(0.2627451, 0.9098039, 1, 1)
+emission_energy_multiplier = 2.23
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_b1iq4"]
+emission_enabled = true
+emission = Color(0.2627451, 0.9098039, 1, 1)
+emission_energy_multiplier = 2.23
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_knrxg"]
+emission_enabled = true
+emission = Color(0.2627451, 0.9098039, 1, 1)
+emission_energy_multiplier = 2.23
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jl83e"]
+emission_enabled = true
+emission = Color(0.2627451, 0.9098039, 1, 1)
+emission_energy_multiplier = 2.23
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_r5txp"]
+emission_enabled = true
+emission = Color(0.2627451, 0.9098039, 1, 1)
+emission_energy_multiplier = 2.23
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_o6uif"]
+emission_enabled = true
+emission = Color(0.2627451, 0.9098039, 1, 1)
+emission_energy_multiplier = 2.23
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jc4hh"]
+emission_enabled = true
+emission = Color(0.2627451, 0.9098039, 1, 1)
+emission_energy_multiplier = 2.23
+
+[sub_resource type="Environment" id="Environment_15iiu"]
+glow_enabled = true
+glow_normalized = true
+glow_intensity = 0.35
+glow_bloom = 0.5
+glow_blend_mode = 0
+
+[node name="robotWip" unique_id=1051280982 instance=ExtResource("1_pwos5")]
+
+[node name="Cube_002" parent="." index="1" unique_id=1042545853]
+surface_material_override/1 = SubResource("StandardMaterial3D_idi3a")
+
+[node name="Cube_010" parent="." index="9" unique_id=615195433]
+surface_material_override/0 = SubResource("StandardMaterial3D_b1iq4")
+
+[node name="Cube_012" parent="." index="11" unique_id=1367932439]
+surface_material_override/0 = SubResource("StandardMaterial3D_knrxg")
+
+[node name="Cube_023" parent="." index="19" unique_id=528298056]
+surface_material_override/0 = SubResource("StandardMaterial3D_jl83e")
+
+[node name="Cube_027" parent="." index="22" unique_id=1176083390]
+surface_material_override/0 = SubResource("StandardMaterial3D_r5txp")
+
+[node name="Cube_028" parent="." index="23" unique_id=225303506]
+surface_material_override/0 = SubResource("StandardMaterial3D_o6uif")
+
+[node name="Cube_029" parent="." index="24" unique_id=2073639925]
+transform = Transform3D(3, 0, 0, 0, 2.3651438, 0, 0, 0, 8, 0.0023245811, 0, 0.45388559)
+surface_material_override/0 = SubResource("StandardMaterial3D_jc4hh")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." index="25" unique_id=1328957901]
+environment = SubResource("Environment_15iiu")

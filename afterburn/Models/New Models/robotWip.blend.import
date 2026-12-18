@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://0h4sluhoeoo2"
-path="res://.godot/imported/Slide_Beam.blend-7180e90100ae5bcfdde2ac76fe05e9ee.scn"
+uid="uid://ccpgp1ljryukh"
+path="res://.godot/imported/robotWip.blend-8280fc821045ea401edef4871d32125a.scn"
 
 [deps]
 
-source_file="res://Models/New Models/Slide_Beam.blend"
-dest_files=["res://.godot/imported/Slide_Beam.blend-7180e90100ae5bcfdde2ac76fe05e9ee.scn"]
+source_file="res://Models/New Models/robotWip.blend"
+dest_files=["res://.godot/imported/robotWip.blend-8280fc821045ea401edef4871d32125a.scn"]
 
 [params]
 
