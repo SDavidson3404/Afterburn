@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://bmdyq7bgvb0tl"
+path="res://.godot/imported/Pulse_wave.mp3-bb294ee15b461954294f4eee24ced0a6.mp3str"
+
+[deps]
+
+source_file="res://Sound Effects/Pulse_wave.mp3"
+dest_files=["res://.godot/imported/Pulse_wave.mp3-bb294ee15b461954294f4eee24ced0a6.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

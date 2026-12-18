@@ -5,16 +5,16 @@ signal Wall_Hit # A signal for when a wall is hit
 # ------- Scenes to be loaded -------
 
 # Road scenes
-const STREET_TEMPLATE1 = preload("res://Streets/street_template.tscn") # Road 1 Scene
+const STREET_TEMPLATE1 = preload("uid://bfyf2n3db7drf") # Road 1 Scene
 
 # Side thing scenes
-const BUILDING1 = preload("res://Streets/Building.tscn") # Building 1 Scene
-const SIDE_ROAD = preload("res://Streets/side_street.tscn") # Side Roads
+const BUILDING1 = preload("uid://cgotddx0tfuk5") # Building 1 Scene
+const SIDE_ROAD = preload("uid://2jqele31347i") # Side Roads
 
 # Obstacle scenes
-const JUMP_OBSTACLE = preload("res://Obstacles/Testing_Beam.tscn") # An obstacle to jump over
-const WALL = preload("res://Obstacles/Wall.tscn") # A wall you cannot jump over
-const SLIDE_BEAM = preload("res://Obstacles/Sliding_Beam.tscn") # A beam you must slide under
+const JUMP_OBSTACLE = preload("uid://djqnjrko7x4rj") # An obstacle to jump over
+const WALL = preload("uid://cvfh8d452e1gd") # A wall you cannot jump over
+const SLIDE_BEAM = preload("uid://sw4x7xiwxjtq") # A beam you must slide under
 
 # ------- VARIABLES -------
 
@@ -38,13 +38,11 @@ var obstacles_to_spawn: Array = [JUMP_OBSTACLE, WALL, SLIDE_BEAM] # Possible obs
 @onready var starting_street: street = $Roads/StreetTemplate # The starting street
 @onready var roads: Node3D = $Roads # The node all roads are under
 @onready var power: Node = $Power # The power controller
-@onready var row_detector: Area3D = $Row_Detector # The thing that detects if you passed the row
 @onready var obstacles: Node3D = $Obstacles # The parent node of the obstacles
-@export var crystal_spawner: Node3D # The spawner of crystals
 @export var player: Player # The player
 
 # Exported variables
-@export var percentage_obstacle_spawned: int = 50 # the percentage change for each obstacle to be spawned
+@export var percentage_obstacle_spawned: int = 50 # the percentage chance for each obstacle to be spawned
 
 # Variables
 var set_up: bool = false # A variable for if the rows have been set up
@@ -52,27 +50,22 @@ var road_1: street # The road the player is on
 var road_2: street # The next road to be entered
 var road_3: street # The road to be loaded upon entering next road
 var row_count: int = 0 # The amount of rows currently in the game
-var current_rows: Array = [] # The current rows in existance
+var current_rows: Array = [] # The current rows in existence
 var row_to_free # The row that will be freed when you pass a row
 
 # ------- METHODS -------
 
-## Connects the starting street signal to the method.
-## Runs on startup
+## Initializes the initial road segments and obstacle rows on startup.
 func _ready() -> void:
-	# Set road 1 to starting street
 	road_1 = starting_street
 	populate_side_props(road_1)
 	
 	road_2 = create_next_road(road_1)
 	road_3 = create_next_road(road_2)
 	
-	# while there is less than 15 rows, summon a row of obstacles
+	# While there are fewer than 15 rows, summon a row of obstacles
 	while current_rows.size() < 15:
 		summon_row_obstacles()
-	
-	# Place the Area3D to the closest row before the player
-	place_Area3D(current_rows.front().global_position.z)
 
 
 func _process(_delta: float) -> void:
@@ -149,8 +142,7 @@ func _find_passed_obstacle_in_row(row: Node3D, player_x: float) -> Obstacle:
 	return null
 
 
-## Removes old roads, buildings, and obstacles. 
-## Run to disable the previous area
+## Removes old roads and spawns a new segment ahead.
 func advance_road_queue() -> void:
 	if is_instance_valid(road_1):
 		road_1.queue_free()
@@ -160,8 +152,7 @@ func advance_road_queue() -> void:
 	road_3 = create_next_road(road_2)
 
 
-## Spawns the roads and buildings on the links.
-## Function runs to enter road
+## Spawns the next road at the end link of the given street and populates its side props.
 func create_next_road(street_node: street) -> street:
 	var new_road = summon_road()
 	new_road.global_position = street_node.end_link.global_position
@@ -172,13 +163,10 @@ func create_next_road(street_node: street) -> street:
 func populate_side_props(street_node: street) -> void:
 	var distance_down_road: int = MIN_LOCAL_DIST
 	var last_was_building: bool = false
-	while distance_down_road < 300:
+	while distance_down_road < MAX_LOCAL_DIST:
 		var current_left_spawn = summon_side(street_node, last_was_building)
 		var current_right_spawn = summon_side(street_node, last_was_building)
-		if last_was_building:
-			last_was_building = false
-		else:
-			last_was_building = true
+		last_was_building = not last_was_building
 		current_left_spawn.position = Vector3(-DIST_TO_SIDE, 0.0, -distance_down_road)
 		current_right_spawn.position = Vector3(DIST_TO_SIDE, 0.0, -distance_down_road)
 		current_left_spawn.global_rotation.y = deg_to_rad(LEFT_ANGLE)
@@ -204,7 +192,11 @@ func _on_obstacle_body_entered(body: Node3D, obstacle: Obstacle) -> void:
 			if row_ref.get_meta("hit", false):
 				return
 			row_ref.set_meta("hit", true)
-			
+
+		if obstacle and obstacle.has_method("mark_hit"):
+			if not power or not power.get("is_invincible"):
+				obstacle.mark_hit()
+
 		if player and player.has_method("cancel_dodge_maneuver"):
 			player.cancel_dodge_maneuver()
 		power.obstacle_hit()
@@ -269,8 +261,7 @@ func summon_row_obstacles() -> void:
 			
 			obstacle_instance.position.x = num * 3.0
 			
-			# Detect the number of walls and put it into the wall count variable
-			if detect_walls(obstacle_instance):
+			if obstacle_instance.dodge_capabilities == "False":
 				wall_count += 1
 				wall_spawns.append(obstacle_instance)
 	
@@ -279,12 +270,6 @@ func summon_row_obstacles() -> void:
 		var to_free = wall_spawns.pick_random()
 		if is_instance_valid(to_free):
 			to_free.queue_free()
-
-
-## Detects if the given obstacle is a wall
-func detect_walls(obstacle: Obstacle):
-	if obstacle.dodge_capabilities == "False":
-		return true
 
 
 ## Finds the optimal distance for an obstacle
@@ -323,12 +308,6 @@ func summon_side(road_node: street, is_road: bool) -> Node3D:
 	return side_spawn
 
 
-## Runs what happens when running into the area3D to detect when the player passes a row
-func _on_row_detector_body_entered(body: Node3D) -> void:
-	if body.is_in_group("Player"):
-		pass
-
-
 func _advance_row_queue() -> void:
 	if current_rows.is_empty():
 		return
@@ -336,10 +315,3 @@ func _advance_row_queue() -> void:
 		row_to_free.queue_free()
 	row_to_free = current_rows.pop_front()
 	summon_row_obstacles()
-	if not current_rows.is_empty():
-		place_Area3D(current_rows.front().global_position.z)
-
-
-## Places the area3D's global_position to the given variable
-func place_Area3D(z_loc: float) -> void:
-	row_detector.global_position.z = z_loc

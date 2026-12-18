@@ -8,11 +8,10 @@ extends Control
 @export var power_node: Node
 
 # Panel Containers
-@onready var gadget_panel: PanelContainer = %GadgetPanel
+@export var gadget_panel: PanelContainer
 
 # Gadget Selection Controls
-@onready var gadget_option: OptionButton = %GadgetOption
-@onready var confirm_start_button: Button = %ConfirmStartButton
+@export var gadget_option: OptionButton
 
 ## Master registry mapping display names to GadgetBase string IDs.
 const GADGET_OPTIONS: Array[Dictionary] = [
@@ -61,7 +60,7 @@ func _ready() -> void:
 
 
 func _on_exit_menu_button_pressed() -> void:
-	get_tree().change_scene_to_file("res://Menus/main_menu.tscn")
+	get_tree().change_scene_to_file("uid://lipxi2n8t1a2")
 
 
 func _on_confirm_start_button_pressed() -> void:

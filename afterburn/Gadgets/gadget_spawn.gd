@@ -13,7 +13,6 @@ extends Node3D
 var _active_gadget: Node3D = null
 var _distance_traveled_since_spawn: float = 0.0
 var _target_distance_for_next_spawn: float = 0.0
-var _timer: float = 0.0
 
 func _ready() -> void:
 	if power_mgr:
@@ -34,9 +33,6 @@ func _physics_process(delta: float) -> void:
 	if body == null:
 		return
 
-	# Accumulate elapsed time for gadget interval
-	_timer += delta
-
 	# Monitor active gadget position; ignore if already queued for collection/deletion
 	if is_instance_valid(_active_gadget):
 		if _active_gadget.is_queued_for_deletion():
@@ -44,11 +40,6 @@ func _physics_process(delta: float) -> void:
 
 		var relative_z: float = body.to_local(_active_gadget.global_position).z
 		if relative_z > 5.0:
-			var gadget_name_str: String = "Gadget"
-			if "gadget_type" in _active_gadget and "TYPE_TO_ID" in _active_gadget:
-				gadget_name_str = _active_gadget.TYPE_TO_ID.get(_active_gadget.gadget_type, "gadget").replace("_", " ").capitalize()
-			
-			print("[ITEM MISSED] ", gadget_name_str, " Pickup missed at position: ", _active_gadget.global_position, " | Time: ", "%.1f" % _timer, "s")
 			_active_gadget.queue_free()
 			_reset_cooldown_and_calculate_next()
 		return
@@ -83,30 +74,17 @@ func _spawn_gadget() -> void:
 
 	var spawn_distance_ahead: float = power_mgr.get_current_spawn_distance() if power_mgr.has_method("get_current_spawn_distance") else 45.0
 
-	var random_lane: int = randi() % total_lanes
-	@warning_ignore("integer_division")
-	var lane_offset_index: int = random_lane - (total_lanes / 2)
-	var x_offset: float = lane_offset_index * lane_width
-
 	var spawn_pos: Vector3 = body.global_position
 	spawn_pos += -body.global_transform.basis.z * spawn_distance_ahead
-	spawn_pos.x = x_offset
+	spawn_pos.x = _pick_safe_lane_x(spawn_pos.z)
 	spawn_pos.y = 1.8 # Uniform height ensuring slide & jump pickup consistency
 
 	gadget_instance.global_position = spawn_pos
 	_active_gadget = gadget_instance
 
-	# Terminal Debug Log
-	var gadget_name_str: String = "Gadget"
-	if "gadget_type" in gadget_instance and "TYPE_TO_ID" in gadget_instance:
-		gadget_name_str = gadget_instance.TYPE_TO_ID.get(gadget_instance.gadget_type, "gadget").replace("_", " ").capitalize()
-	
-	print("[ITEM SPAWN] ", gadget_name_str, " Pickup spawned at position: ", gadget_instance.global_position, " (Lane: ", random_lane + 1, ")")
-
 	gadget_instance.tree_exited.connect(_on_gadget_tree_exited)
 
-func on_gadget_collected(gadget_node: Node3D, gadget_name_str: String) -> void:
-	print("[ITEM PICKUP] Collected ", gadget_name_str, " Pickup at position: ", gadget_node.global_position, " | Time: ", "%.1f" % _timer, "s")
+func on_gadget_collected() -> void:
 	_reset_cooldown_and_calculate_next()
 
 func _on_gadget_tree_exited() -> void:
@@ -116,7 +94,6 @@ func _reset_cooldown_and_calculate_next() -> void:
 	if is_instance_valid(_active_gadget) and _active_gadget.tree_exited.is_connected(_on_gadget_tree_exited):
 		_active_gadget.tree_exited.disconnect(_on_gadget_tree_exited)
 	_active_gadget = null
-	_timer = 0.0
 	_distance_traveled_since_spawn = 0.0
 	_target_distance_for_next_spawn = _calculate_next_spawn_distance()
 
@@ -130,3 +107,39 @@ func _calculate_next_spawn_distance() -> float:
 	# Subtract reaction_time so the gadget arrives at the player within the 16-20s window
 	var travel_time: float = maxf(0.1, time_gap - reaction_time)
 	return current_target_speed * travel_time
+
+## Picks a random lane X offset at spawn_z that does not overlap any tall Wall obstacle.
+func _pick_safe_lane_x(spawn_z: float) -> float:
+	var candidate_lanes: Array[int] = []
+	for i in range(total_lanes):
+		candidate_lanes.append(i)
+	candidate_lanes.shuffle()
+
+	@warning_ignore("integer_division")
+	var half_lanes: int = total_lanes / 2
+	for lane in candidate_lanes:
+		var x_offset: float = (lane - half_lanes) * lane_width
+		if not _is_blocked_by_wall(x_offset, spawn_z):
+			return x_offset
+
+	return (candidate_lanes[0] - half_lanes) * lane_width
+
+
+## Returns true if a Wall (dodge_capabilities == "False") occupies the given lane and Z range.
+func _is_blocked_by_wall(x_pos: float, z_pos: float) -> bool:
+	const WALL_Z_CLEARANCE: float = 3.0 # Wall half-depth (1.5) + pickup/player clearance (1.5)
+
+	for obs in get_tree().get_nodes_in_group("Obstacles"):
+		if not is_instance_valid(obs) or obs.is_queued_for_deletion():
+			continue
+		if obs is Obstacle and obs.dodge_capabilities == "False":
+			if absf(obs.global_position.z - z_pos) <= WALL_Z_CLEARANCE:
+				var min_x: float = obs.global_position.x - (lane_width * 0.5)
+				var max_x: float = obs.global_position.x + (lane_width * 0.5)
+				if obs.direction_stretched == "Right":
+					max_x += (obs.Row_Count - 1) * lane_width
+				elif obs.direction_stretched == "Left":
+					min_x -= (obs.Row_Count - 1) * lane_width
+				if x_pos >= min_x and x_pos <= max_x:
+					return true
+	return false

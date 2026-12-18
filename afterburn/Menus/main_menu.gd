@@ -1,14 +1,15 @@
 extends Node2D
 
-@onready var stats_label: Label = %StatsLabel
-@onready var stats_panel: PanelContainer = %StatsPanel
-@onready var leaderboard_panel: PanelContainer = $Leaderboard/LeaderboardPanel
-@onready var setting_panel: PanelContainer = $Settings/SettingPanel
-@onready var shop: CanvasLayer = $Shop
-@onready var gadget_menu: OptionButton = $Settings/SettingPanel/VBoxContainer/GadgetMenu
-@onready var scores_label: RichTextLabel = $Leaderboard/LeaderboardPanel/VBoxContainer/Scores
-@onready var res_label: Label = $Settings/SettingPanel/VBoxContainer/ResLabel
-@onready var h_slider: HSlider = $Settings/SettingPanel/VBoxContainer/HSlider
+@export var stats_label: Label
+@export var stats_panel: PanelContainer
+@export var leaderboard_panel: PanelContainer
+@export var setting_panel: PanelContainer
+@export var shop: CanvasLayer
+@export var gadget_menu: OptionButton
+@export var scores_label: RichTextLabel
+@export var res_label: Label
+@export var h_slider: HSlider
+@export var credits: CanvasLayer
 var reset_unlocks_button: Button = null
 var reset_confirm_layer: CanvasLayer = null
 var how_to_play_layer: CanvasLayer = null
@@ -100,7 +101,7 @@ func _update_lifetime_stats_display() -> void:
 
 
 func _on_start_game_pressed() -> void:
-	get_tree().change_scene_to_file("res://Core Files/testing_ground.tscn")
+	get_tree().change_scene_to_file("uid://grj0ewj21oh0")
 
 
 func _on_leaderboard_pressed() -> void:
@@ -451,7 +452,7 @@ func _setup_how_to_play_ui() -> void:
 
 	var objective_lines: Array[String] = [
 		"Using a rocket-powered skateboard, make it as far as you can in the streets with the most points.",
-		"A power crystal will spawn every few seconds. Collecting these restores power to your rocket and recharges selected gadget useage.",
+		"A power crystal will spawn every few seconds. Collecting these restores power to your rocket and recharges selected gadget usage.",
 		"Dodge obstacles to avoid taking damage.",
 		"Gadgets will spawn periodically. Collect these to assist you on your run.",
 		"Scoring points earns you coins. Coins are used in the store to unlock permanent gadgets. However, each one comes with a trade-off."
@@ -472,7 +473,7 @@ func _setup_how_to_play_ui() -> void:
 	root_vbox.add_child(page_2_scroll)
 
 	var gadget_table := GridContainer.new()
-	gadget_table.columns = 3
+	gadget_table.columns = 5
 	gadget_table.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	gadget_table.add_theme_constant_override("h_separation", 4)
 	gadget_table.add_theme_constant_override("v_separation", 4)
@@ -480,9 +481,11 @@ func _setup_how_to_play_ui() -> void:
 
 	# Table Header Row
 	var header_bg := Color(0.12, 0.18, 0.22, 1.0)
-	gadget_table.add_child(_make_htp_cell("Gadget", Color(0.0, 0.9, 0.9, 1.0), 18, header_bg, HORIZONTAL_ALIGNMENT_CENTER, 165.0))
-	gadget_table.add_child(_make_htp_cell("Ability / Use", Color(0.0, 0.9, 0.9, 1.0), 18, header_bg, HORIZONTAL_ALIGNMENT_CENTER, 0.0, 1.35))
-	gadget_table.add_child(_make_htp_cell("Trade-off (If Selected)", Color(1.0, 0.45, 0.45, 1.0), 18, header_bg, HORIZONTAL_ALIGNMENT_CENTER, 0.0, 1.0))
+	gadget_table.add_child(_make_htp_cell("Gadget", Color(0.0, 0.9, 0.9, 1.0), 16, header_bg, HORIZONTAL_ALIGNMENT_CENTER, 145.0))
+	gadget_table.add_child(_make_htp_cell("Ability / Use", Color(0.0, 0.9, 0.9, 1.0), 16, header_bg, HORIZONTAL_ALIGNMENT_CENTER, 0.0, 1.45))
+	gadget_table.add_child(_make_htp_cell("Trade-off (If Selected)", Color(1.0, 0.45, 0.45, 1.0), 16, header_bg, HORIZONTAL_ALIGNMENT_CENTER, 0.0, 1.0))
+	gadget_table.add_child(_make_htp_cell("Crystals\n(Full)", Color(0.0, 0.9, 0.9, 1.0), 15, header_bg, HORIZONTAL_ALIGNMENT_CENTER, 90.0))
+	gadget_table.add_child(_make_htp_cell("Partial\nCharge", Color(0.0, 0.9, 0.9, 1.0), 15, header_bg, HORIZONTAL_ALIGNMENT_CENTER, 85.0))
 
 	# Gadget Data Rows
 	var gadget_rows: Array[Dictionary] = [
@@ -490,31 +493,41 @@ func _setup_how_to_play_ui() -> void:
 			"id": "pulse_wave",
 			"name": "Pulse Wave",
 			"use": "Destroys obstacles in front of the player. Destroyed obstacles have a small chance of spawning gadgets.",
-			"nerf": "Receives 75% power from crystals instead of 100%."
+			"nerf": "Receives 75% power from crystals instead of 100%.",
+			"crystals": "6",
+			"partial": false
 		},
 		{
 			"id": "magnet",
 			"name": "Magnet",
-			"use": "Attracts items from adjacent lanes to the player. Can attract items from a vertical distance as well, to an extent.",
-			"nerf": "Power lasts 10% less time (18s instead of 20s)."
+			"use": "Attracts items from adjacent lanes and nearby heights.",
+			"nerf": "Power lasts 10% less time (18s instead of 20s).",
+			"crystals": "5",
+			"partial": true
 		},
 		{
 			"id": "power_armor",
 			"name": "Power Armor",
-			"use": "Grants 3 hitpoints that protect the player from damage. If selected, can be activated on a partial charge to grant partial armor.",
-			"nerf": "Damage to power is increased by 20%."
+			"use": "Grants 4 hitpoints that protect the player from damage.",
+			"nerf": "Damage to power is increased by 12%.",
+			"crystals": "4",
+			"partial": true
 		},
 		{
 			"id": "hoverboard",
 			"name": "Hoverboard",
 			"use": "Jump higher, decelerate slower, and take less damage when out of power. Jumping reduces duration.",
-			"nerf": "Base acceleration is increased by 15%."
+			"nerf": "Base acceleration is increased by 40%.",
+			"crystals": "5",
+			"partial": true
 		},
 		{
 			"id": "overdriven_rocket",
 			"name": "Overdriven Rocket",
-			"use": "Grants extra power and stays active as long as it has power. Dashing does not consume overdrive power. Can be stacked.",
-			"nerf": "Unstable rocket — keep it stable by retaining power... or else!"
+			"use": "Grants reserve power used after main power depletes. Cannot dash on reserve power. Can be stacked (+1 crystal cost per 2 stored).",
+			"nerf": "Unstable rocket — keep it stable by retaining power... or else!",
+			"crystals": "1+",
+			"partial": false
 		}
 	]
 
@@ -523,10 +536,15 @@ func _setup_how_to_play_ui() -> void:
 		var row_bg: Color = Color(0.08, 0.08, 0.11, 1.0) if i % 2 == 0 else Color(0.11, 0.11, 0.15, 1.0)
 		var hex: String = DatabaseManager.GADGET_COLOR_HEX.get(row["id"], "#ffffff") if get_node_or_null("/root/DatabaseManager") else "#ffffff"
 		var name_color: Color = Color.html(hex)
+		var partial_enabled: bool = row["partial"]
+		var partial_text: String = "Yes" if partial_enabled else "No"
+		var partial_color: Color = Color(0.35, 0.95, 0.45, 1.0) if partial_enabled else Color(0.65, 0.65, 0.70, 1.0)
 
-		gadget_table.add_child(_make_htp_cell(row["name"], name_color, 16, row_bg, HORIZONTAL_ALIGNMENT_CENTER, 165.0))
-		gadget_table.add_child(_make_htp_cell(row["use"], Color.WHITE, 15, row_bg, HORIZONTAL_ALIGNMENT_LEFT, 0.0, 1.35))
-		gadget_table.add_child(_make_htp_cell(row["nerf"], Color(1.0, 0.80, 0.80, 1.0), 15, row_bg, HORIZONTAL_ALIGNMENT_LEFT, 0.0, 1.0))
+		gadget_table.add_child(_make_htp_cell(row["name"], name_color, 15, row_bg, HORIZONTAL_ALIGNMENT_CENTER, 145.0))
+		gadget_table.add_child(_make_htp_cell(row["use"], Color.WHITE, 14, row_bg, HORIZONTAL_ALIGNMENT_LEFT, 0.0, 1.45))
+		gadget_table.add_child(_make_htp_cell(row["nerf"], Color(1.0, 0.80, 0.80, 1.0), 14, row_bg, HORIZONTAL_ALIGNMENT_LEFT, 0.0, 1.0))
+		gadget_table.add_child(_make_htp_cell(row["crystals"], Color(0.0, 0.9, 0.9, 1.0), 17, row_bg, HORIZONTAL_ALIGNMENT_CENTER, 90.0))
+		gadget_table.add_child(_make_htp_cell(partial_text, partial_color, 15, row_bg, HORIZONTAL_ALIGNMENT_CENTER, 85.0))
 
 	# --- FOOTER NAVIGATION ---
 	var footer := HBoxContainer.new()
@@ -618,3 +636,10 @@ func _make_htp_button(label_text: String) -> Button:
 	btn.add_theme_stylebox_override("pressed", pressed)
 	btn.add_theme_stylebox_override("disabled", disabled)
 	return btn
+
+
+func _on_credits_pressed() -> void:
+	if credits.visible:
+		credits.hide()
+	else:
+		credits.show()
